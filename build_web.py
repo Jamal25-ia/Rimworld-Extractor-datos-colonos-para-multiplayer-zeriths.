@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera una página web HTML independiente y en español (colonos_elamigos.html)
+"""Genera una página web HTML independiente y en español (index.html)
 a partir de colonos_elamigos.json exportado por parse_elamigos_pawns.py.
 """
 
@@ -2192,8 +2192,8 @@ def main() -> int:
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path(__file__).resolve().parent / "colonos_elamigos.html",
-        help="Ruta del archivo HTML de salida.",
+        default=Path(__file__).resolve().parent / "index.html",
+        help="Ruta del archivo HTML de salida (por defecto: index.html).",
     )
     args = parser.parse_args()
 
