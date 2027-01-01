@@ -1,0 +1,35 @@
+﻿<ReplayInfo>
+  <name>Batalla 2</name>
+  <protocol>53</protocol>
+  <playerFaction>21</playerFaction>
+  <spectatorFaction>20</spectatorFaction>
+  <sections>
+    <li>
+      <start>7832195</start>
+      <end>7832195</end>
+    </li>
+  </sections>
+  <rwVersion>1.6.4630 rev467</rwVersion>
+  <modIds>
+    <li>zetrith.prepatcher</li>
+    <li>ludeon.rimworld</li>
+    <li>ludeon.rimworld.royalty</li>
+    <li>ludeon.rimworld.ideology</li>
+    <li>ludeon.rimworld.biotech</li>
+    <li>ludeon.rimworld.anomaly</li>
+    <li>ludeon.rimworld.odyssey</li>
+    <li>rwmt.multiplayer</li>
+  </modIds>
+  <modNames>
+    <li>Prepatcher</li>
+    <li>Core</li>
+    <li>Royalty</li>
+    <li>Ideology</li>
+    <li>Biotech</li>
+    <li>Anomaly</li>
+    <li>Odyssey</li>
+    <li>Multiplayer [Continuous]</li>
+  </modNames>
+  <asyncTime>false</asyncTime>
+  <multifaction>true</multifaction>
+</ReplayInfo>
