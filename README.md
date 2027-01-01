@@ -20,7 +20,7 @@ Pruebas analizes con ia/
 ├── parse_elamigos_pawns.py   # Script principal que limpia y parsea el XML
 ├── colonos_elamigos.json     # Datos extraídos en formato JSON
 ├── build_web.py              # Generador del visor web HTML en español
-├── colonos_elamigos.html     # Página web interactiva y autónoma (doble clic para abrir)
+├── index.html     # Página web interactiva y autónoma (doble clic para abrir)
 └── README.md                 # Esta documentación
 ```
 
@@ -29,7 +29,7 @@ Pruebas analizes con ia/
 ## Requisitos
 
 - **Python 3** (probado con Python 3.15.2; solo usa biblioteca estándar: `argparse`, `csv`, `json`, `re`, `unicodedata`, `xml.etree.ElementTree`, `pathlib`).
-- Cualquier navegador moderno para abrir `colonos_elamigos.html` (no requiere servidor ni conexión a internet).
+- Cualquier navegador moderno para abrir `index.html` (no requiere servidor ni conexión a internet).
 
 ---
 
@@ -95,9 +95,9 @@ python parse_elamigos_pawns.py --root "C:\ruta\a\la\partida" --json salida.json
 
 ---
 
-## 2. Ver los datos en la web (`colonos_elamigos.html` y `build_web.py`)
+## 2. Ver los datos en la web (`index.html` y `build_web.py`)
 
-Para abrir la página, simplemente haz **doble clic** sobre `colonos_elamigos.html`. El archivo ya trae los datos incrustados de `colonos_elamigos.json`.
+Para abrir la página, simplemente haz **doble clic** sobre `index.html`. El archivo ya trae los datos incrustados de `colonos_elamigos.json`.
 
 ### Funcionalidades del visor
 - **Traducción completa al español:** habilidades, armas, armadura/ropa, materiales, calidades, rasgos, poderes, xenotipo, xenogenes, biónicos y trasfondos.
@@ -118,7 +118,7 @@ Para abrir la página, simplemente haz **doble clic** sobre `colonos_elamigos.ht
 Si vuelves a ejecutar `parse_elamigos_pawns.py` con una partida nueva (por ejemplo, incluyendo `worldPawns` o de otra facción), regenera el HTML con:
 
 ```powershell
-python build_web.py --input colonos_elamigos.json --output colonos_elamigos.html
+python build_web.py --input colonos_elamigos.json --output index.html
 ```
 
 ---
@@ -130,9 +130,9 @@ python build_web.py --input colonos_elamigos.json --output colonos_elamigos.html
 python parse_elamigos_pawns.py --faction elamigos --json colonos_elamigos.json
 
 # 2. Construir la página web en español con los datos incrustados
-python build_web.py --input colonos_elamigos.json --output colonos_elamigos.html
+python build_web.py --input colonos_elamigos.json --output index.html
 
-# 3. Abrir colonos_elamigos.html con doble clic en el navegador
+# 3. Abrir index.html con doble clic en el navegador
 ```
 
 ---
