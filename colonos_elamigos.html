@@ -728,6 +728,84 @@
     color: var(--cyan);
     font-weight: 600;
   }
+
+  /* Interactive Hover Tooltips */
+  .has-tip {
+    cursor: help;
+    transition: filter 0.14s, transform 0.12s, border-color 0.14s;
+  }
+  .has-tip:hover, .has-tip:focus-visible {
+    filter: brightness(1.16);
+    border-color: rgba(255, 255, 255, 0.34);
+    outline: none;
+  }
+  .tbl-tip {
+    border-bottom: 1px dotted rgba(152, 169, 190, 0.55);
+    display: inline-block;
+    margin-right: 4px;
+  }
+  .floating-tooltip {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 300;
+    max-width: 310px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(14, 20, 29, 0.97);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
+    backdrop-filter: blur(8px);
+    color: var(--text);
+    font-size: 0.79rem;
+    line-height: 1.42;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+  .floating-tooltip.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .tip-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .tip-title {
+    font-weight: 750;
+    color: var(--text);
+    font-size: 0.84rem;
+  }
+  .tip-kind {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .tip-kind.pos { color: #8be6b2; border-color: rgba(88, 207, 142, 0.35); background: var(--green-soft); }
+  .tip-kind.neg { color: #f6a0a0; border-color: rgba(240, 118, 118, 0.35); background: var(--red-soft); }
+  .tip-kind.power { color: #8fdff9; border-color: rgba(89, 198, 235, 0.38); background: var(--cyan-soft); }
+  .tip-kind.cj { color: #d0c3ff; border-color: rgba(167, 146, 247, 0.38); background: var(--purple-soft); }
+  .tip-desc {
+    color: #ccd7e6;
+  }
+  .tip-effect {
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(42, 57, 77, 0.8);
+    font-size: 0.73rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
 </style>
 </head>
 <body>
@@ -796,7 +874,7 @@
 
   <div class="result-meta">
     <span id="resultCount"></span>
-    <span>Leyenda de pasión: 🔥 Interés · 🔥🔥 Pasión ardiente</span>
+    <span>Pasa el mouse sobre rasgos, poderes o biónicos para ver su descripción · 🔥 Interés · 🔥🔥 Pasión ardiente</span>
   </div>
 
   <main id="mainOutput"></main>
@@ -805,6 +883,7 @@
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal" id="modalBody" role="dialog" aria-modal="true"></div>
 </div>
+<div class="floating-tooltip" id="floatingTooltip" role="tooltip" aria-hidden="true"></div>
 
 <script id="embeddedData" type="application/json">{"faction": {"ref": "Faction_19", "loadID": "19", "def": "ResearchExpedition", "name": "elamigos's faction", "leader": "null"}, "cleaning_stats": {"binary_bytes_removed": 12, "compressed_tags_skipped": 149, "b64_tags_skipped": 0}, "pawn_count": 27, "pawns": [{"id": "Human82691", "name": "Pigen \"Peggy\" koorg", "nick": "Peggy", "def": "Human", "kindDef": "Researcher", "status": "En mapa", "is_refugee": false, "source_file": "maps/000_0_save", "location": "Mapa 0 (WorldObject_264)", "role": {"summary": "Chef", "custom_title": "Chef", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "MusicalKid86", "adulthood": "LowWageWorker7"}, "skills": [{"def": "Shooting", "level": 8, "passion": "None"}, {"def": "Melee", "level": 1, "passion": "None"}, {"def": "Construction", "level": 3, "passion": "None"}, {"def": "Mining", "level": 2, "passion": "None"}, {"def": "Cooking", "level": 15, "passion": "Major"}, {"def": "Plants", "level": 10, "passion": "Minor"}, {"def": "Animals", "level": 2, "passion": "None"}, {"def": "Crafting", "level": 11, "passion": "Major"}, {"def": "Artistic", "level": 9, "passion": "Major"}, {"def": "Medicine", "level": 2, "passion": "None"}, {"def": "Social", "level": 0, "passion": "None"}, {"def": "Intellectual", "level": 2, "passion": "None"}], "weapons": [{"def": "Gun_ChargeLance", "quality": "Normal", "health": 100}], "armor": [{"def": "Apparel_BasicShirt", "stuff": "Cloth", "quality": "Normal", "health": 53}, {"def": "Apparel_Pants", "stuff": "Leather_Plain", "quality": "Normal", "health": 122}, {"def": "Apparel_Parka", "stuff": "Hyperweave", "quality": "Normal", "health": 376}, {"def": "Apparel_SimpleHelmet", "stuff": "Steel", "quality": "Normal", "health": 68}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Pigskin", "xenogenes": []}, "traits": [{"def": "QuickSleeper", "degree": 0}, {"def": "ShootingAccuracy", "degree": -1}], "bionics": [], "quest_tags": ["Quest1.pawn"]}, {"id": "Human314445", "name": "Artyom Shannon", "nick": "Artyom", "def": "Human", "kindDef": "Researcher", "status": "En mapa", "is_refugee": false, "source_file": "maps/000_0_save", "location": "Mapa 0 (WorldObject_264)", "role": {"summary": "(sin título asignado)", "custom_title": "", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "ColonyChild59", "adulthood": "Colonist97"}, "skills": [{"def": "Shooting", "level": 3, "passion": "None"}, {"def": "Melee", "level": 1, "passion": "None"}, {"def": "Construction", "level": 2, "passion": "None"}, {"def": "Mining", "level": 0, "passion": "None"}, {"def": "Cooking", "level": 2, "passion": "None"}, {"def": "Plants", "level": 0, "passion": "None"}, {"def": "Animals", "level": 1, "passion": "None"}, {"def": "Crafting", "level": 5, "passion": "Minor"}, {"def": "Artistic", "level": 3, "passion": "None"}, {"def": "Medicine", "level": 2, "passion": "Minor"}, {"def": "Social", "level": 4, "passion": "None"}, {"def": "Intellectual", "level": 3, "passion": "Minor"}], "weapons": [{"def": "Gun_Revolver", "quality": "Good", "health": 99}], "armor": [{"def": "Apparel_CollarShirt", "stuff": "Cloth", "quality": "Normal", "health": 76}, {"def": "Apparel_Pants", "stuff": "Leather_Plain", "quality": "Normal", "health": 120}, {"def": "Apparel_Parka", "stuff": "Leather_Camel", "quality": "Good", "health": 205}, {"def": "Apparel_Tuque", "stuff": "Cloth", "quality": "Normal", "health": 56}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Baseliner", "xenogenes": []}, "traits": [{"def": "Psychopath", "degree": 0}, {"def": "Nudist", "degree": 0}, {"def": "NaturalMood", "degree": 2}], "bionics": [], "quest_tags": []}, {"id": "Human94528", "name": "Victoria \"Vicky\" Louene", "nick": "Vicky", "def": "Human", "kindDef": "Researcher", "status": "En mapa", "is_refugee": false, "source_file": "maps/000_0_save", "location": "Mapa 0 (WorldObject_264)", "role": {"summary": "(sin título asignado)", "custom_title": "", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "IndworldUrchin73", "adulthood": "DoomsdayPariah18"}, "skills": [{"def": "Shooting", "level": 5, "passion": "None"}, {"def": "Melee", "level": 10, "passion": "Major"}, {"def": "Construction", "level": 9, "passion": "Major"}, {"def": "Mining", "level": 0, "passion": "None"}, {"def": "Cooking", "level": 2, "passion": "None"}, {"def": "Plants", "level": 1, "passion": "None"}, {"def": "Animals", "level": 1, "passion": "None"}, {"def": "Crafting", "level": 9, "passion": "Minor"}, {"def": "Artistic", "level": 4, "passion": "None"}, {"def": "Medicine", "level": 2, "passion": "None"}, {"def": "Social", "level": 1, "passion": "None"}, {"def": "Intellectual", "level": 14, "passion": "Minor"}], "weapons": [{"def": "MeleeWeapon_MonoSwordBladelink", "quality": "Normal", "health": 100}], "armor": [{"def": "Apparel_BasicShirt", "stuff": "Leather_Pig", "quality": "Good", "health": 118}, {"def": "Apparel_Pants", "stuff": "Leather_Plain", "quality": "Good", "health": 116}, {"def": "Apparel_ArmorRecon", "quality": "Normal", "health": 246}, {"def": "Apparel_SimpleHelmet", "stuff": "Steel", "quality": "Normal", "health": 74}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Waster", "xenogenes": []}, "traits": [{"def": "Nimble", "degree": 0}], "bionics": [], "quest_tags": []}, {"id": "Human854", "name": "Jeffery \"Ahri\" Hou", "nick": "Ahri", "def": "Human", "kindDef": "Researcher", "status": "En mapa", "is_refugee": false, "source_file": "maps/000_0_save", "location": "Mapa 0 (WorldObject_264)", "role": {"summary": "Geologa", "custom_title": "Geologa", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "CaveworldTunneler48", "adulthood": "Actor72"}, "skills": [{"def": "Shooting", "level": 7, "passion": "None"}, {"def": "Melee", "level": 3, "passion": "None"}, {"def": "Construction", "level": 12, "passion": "Major"}, {"def": "Mining", "level": 11, "passion": "Major"}, {"def": "Cooking", "level": 8, "passion": "Minor"}, {"def": "Plants", "level": 2, "passion": "None"}, {"def": "Animals", "level": 1, "passion": "None"}, {"def": "Crafting", "level": 6, "passion": "None"}, {"def": "Artistic", "level": 1, "passion": "None"}, {"def": "Medicine", "level": 0, "passion": "None"}, {"def": "Social", "level": 12, "passion": "Major"}, {"def": "Intellectual", "level": 4, "passion": "None"}], "weapons": [{"def": "Gun_AssaultRifle", "quality": "Poor", "health": 89}], "armor": [{"def": "Apparel_Pants", "stuff": "DevilstrandCloth", "quality": "Normal", "health": 90}, {"def": "Apparel_BasicShirt", "stuff": "Leather_Bluefur", "quality": "Excellent", "health": 106}, {"def": "Apparel_PowerArmor", "quality": "Normal", "health": 201}, {"def": "Apparel_SimpleHelmet", "stuff": "Steel", "quality": "Normal", "health": 70}], "powers": {"abilities": [{"def": "SolarPinhole", "class": "Psycast"}], "royalty_permits": [], "special_hediffs": [{"type": "Psylink", "def": "PsychicAmplifier", "detail": "Nivel 1"}], "creepjoiner": {}, "xenotype": "Baseliner", "xenogenes": []}, "traits": [{"def": "Undergrounder", "degree": 0}, {"def": "Bloodlust", "degree": 0}, {"def": "PsychicSensitivity", "degree": -1}], "bionics": [{"def": "FleshWhip", "class": "Hediff_AddedPart", "part_index": 34}, {"def": "PsychicAmplifier", "class": "Hediff_Psylink", "level": 1, "part_index": 15}], "quest_tags": []}, {"id": "Human870371", "name": "Nisan \"Aycan\" Koksal", "nick": "Aycan", "def": "Human", "kindDef": "Refugee", "status": "En mapa", "is_refugee": true, "source_file": "maps/000_0_save", "location": "Mapa 0 (WorldObject_264)", "role": {"summary": "Refugiado temporal (misión)", "custom_title": "", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "ComaChild93", "adulthood": ""}, "skills": [{"def": "Shooting", "level": 2, "passion": "None"}, {"def": "Melee", "level": 2, "passion": "None"}, {"def": "Construction", "level": 0, "passion": "None"}, {"def": "Mining", "level": 0, "passion": "None"}, {"def": "Cooking", "level": 1, "passion": "None"}, {"def": "Plants", "level": 5, "passion": "Minor"}, {"def": "Animals", "level": 4, "passion": "Major"}, {"def": "Crafting", "level": 2, "passion": "None"}, {"def": "Artistic", "level": 1, "passion": "None"}, {"def": "Medicine", "level": 2, "passion": "None"}, {"def": "Social", "level": 4, "passion": "Major"}, {"def": "Intellectual", "level": 1, "passion": "None"}], "weapons": [{"def": "Gun_Revolver", "quality": "Poor", "health": 98}], "armor": [{"def": "Apparel_Pants", "stuff": "WoolSheep", "quality": "Poor", "health": 51}, {"def": "Apparel_CollarShirt", "stuff": "Cloth", "health": 24}, {"def": "Apparel_Jacket", "stuff": "Cloth", "quality": "Poor", "health": 79}, {"def": "Apparel_Tuque", "stuff": "Cloth", "quality": "Normal", "health": 40}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Baseliner", "xenogenes": []}, "traits": [{"def": "Pyromaniac", "degree": 0}], "bionics": [], "quest_tags": ["Quest69.lodgers"]}, {"id": "Human870378", "name": "Aldamert \"Ash\" Elwynth", "nick": "Ash", "def": "Human", "kindDef": "Refugee", "status": "En mapa", "is_refugee": true, "source_file": "maps/000_0_save", "location": "Mapa 0 (WorldObject_264)", "role": {"summary": "Refugiado temporal (misión)", "custom_title": "", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "Child27", "adulthood": ""}, "skills": [{"def": "Shooting", "level": 0, "passion": "None"}, {"def": "Melee", "level": 0, "passion": "None"}, {"def": "Construction", "level": 1, "passion": "None"}, {"def": "Mining", "level": 0, "passion": "None"}, {"def": "Cooking", "level": 1, "passion": "None"}, {"def": "Plants", "level": 2, "passion": "None"}, {"def": "Animals", "level": 2, "passion": "None"}, {"def": "Crafting", "level": 0, "passion": "None"}, {"def": "Artistic", "level": 2, "passion": "None"}, {"def": "Medicine", "level": 2, "passion": "None"}, {"def": "Social", "level": 2, "passion": "None"}, {"def": "Intellectual", "level": 2, "passion": "None"}], "weapons": [{"def": "Weapon_GrenadeFrag", "health": 100}], "armor": [{"def": "Apparel_KidRomper", "stuff": "Leather_Light", "quality": "Normal", "health": 45}, {"def": "Apparel_KidParka", "stuff": "Leather_Heavy", "quality": "Normal", "health": 144}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Baseliner", "xenogenes": []}, "traits": [{"def": "Nerves", "degree": 2}], "bionics": [], "quest_tags": ["Quest69.lodgers"]}, {"id": "Human870391", "name": "Norbert Jennings", "nick": "Jennings", "def": "Human", "kindDef": "Refugee", "status": "En mapa", "is_refugee": true, "source_file": "maps/000_0_save", "location": "Mapa 0 (WorldObject_264)", "role": {"summary": "Refugiado temporal (misión)", "custom_title": "", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "Child27", "adulthood": ""}, "skills": [{"def": "Shooting", "level": 1, "passion": "None"}, {"def": "Melee", "level": 0, "passion": "None"}, {"def": "Construction", "level": 1, "passion": "None"}, {"def": "Mining", "level": 0, "passion": "None"}, {"def": "Cooking", "level": 0, "passion": "None"}, {"def": "Plants", "level": 1, "passion": "None"}, {"def": "Animals", "level": 1, "passion": "None"}, {"def": "Crafting", "level": 0, "passion": "None"}, {"def": "Artistic", "level": 1, "passion": "None"}, {"def": "Medicine", "level": 1, "passion": "None"}, {"def": "Social", "level": 1, "passion": "None"}, {"def": "Intellectual", "level": 0, "passion": "None"}], "weapons": [{"def": "MeleeWeapon_Club", "stuff": "BlocksSandstone", "health": 40}], "armor": [{"def": "Apparel_KidPants", "stuff": "Cloth", "quality": "Poor", "health": 27}, {"def": "Apparel_KidShirt", "stuff": "Leather_Heavy", "quality": "Good", "health": 75}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Neanderthal", "xenogenes": []}, "traits": [], "bionics": [], "quest_tags": ["Quest69.lodgers"]}, {"id": "Human870396", "name": "Miray Levent", "nick": "Miray", "def": "Human", "kindDef": "Refugee", "status": "En mapa", "is_refugee": true, "source_file": "maps/000_0_save", "location": "Mapa 0 (WorldObject_264)", "role": {"summary": "Refugiado temporal (misión)", "custom_title": "", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "Child27", "adulthood": ""}, "skills": [{"def": "Shooting", "level": 2, "passion": "None"}, {"def": "Melee", "level": 2, "passion": "None"}, {"def": "Construction", "level": 0, "passion": "None"}, {"def": "Mining", "level": 1, "passion": "None"}, {"def": "Cooking", "level": 1, "passion": "None"}, {"def": "Plants", "level": 1, "passion": "None"}, {"def": "Animals", "level": 2, "passion": "None"}, {"def": "Crafting", "level": 2, "passion": "None"}, {"def": "Artistic", "level": 0, "passion": "None"}, {"def": "Medicine", "level": 0, "passion": "None"}, {"def": "Social", "level": 0, "passion": "None"}, {"def": "Intellectual", "level": 1, "passion": "None"}], "weapons": [{"def": "MeleeWeapon_Knife", "stuff": "Steel", "quality": "Normal", "health": 30}], "armor": [{"def": "Apparel_KidPants", "stuff": "Cloth", "quality": "Poor", "health": 8}, {"def": "Apparel_KidShirt", "stuff": "Cloth", "quality": "Poor", "health": 29}, {"def": "Apparel_KidParka", "stuff": "WoolMegasloth", "quality": "Poor", "health": 17}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Baseliner", "xenogenes": []}, "traits": [{"def": "DislikesMen", "degree": 0}], "bionics": [{"def": "WoodenFoot", "class": "Hediff_AddedPart", "part_index": 49}], "quest_tags": ["Quest69.lodgers"]}, {"id": "Human870401", "name": "Pois pig-balorg", "nick": "", "def": "Human", "kindDef": "Refugee", "status": "En mapa", "is_refugee": true, "source_file": "maps/000_0_save", "location": "Mapa 0 (WorldObject_264)", "role": {"summary": "Refugiado temporal (misión)", "custom_title": "", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "Child27", "adulthood": ""}, "skills": [{"def": "Shooting", "level": 0, "passion": "None"}, {"def": "Melee", "level": 2, "passion": "None"}, {"def": "Construction", "level": 2, "passion": "None"}, {"def": "Mining", "level": 1, "passion": "None"}, {"def": "Cooking", "level": 2, "passion": "None"}, {"def": "Plants", "level": 1, "passion": "None"}, {"def": "Animals", "level": 1, "passion": "None"}, {"def": "Crafting", "level": 1, "passion": "None"}, {"def": "Artistic", "level": 0, "passion": "None"}, {"def": "Medicine", "level": 2, "passion": "None"}, {"def": "Social", "level": 2, "passion": "None"}, {"def": "Intellectual", "level": 1, "passion": "None"}], "weapons": [{"def": "MeleeWeapon_Club", "stuff": "WoodLog", "health": 37}], "armor": [{"def": "Apparel_KidRomper", "stuff": "Leather_Heavy", "quality": "Poor", "health": 73}, {"def": "Apparel_KidParka", "stuff": "WoolMastodon", "health": 32}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Pigskin", "xenogenes": []}, "traits": [{"def": "Psychopath", "degree": 0}], "bionics": [], "quest_tags": ["Quest69.lodgers"]}, {"id": "Human870406", "name": "Hasnain Lakhani", "nick": "", "def": "Human", "kindDef": "Refugee", "status": "En mapa", "is_refugee": true, "source_file": "maps/000_0_save", "location": "Mapa 0 (WorldObject_264)", "role": {"summary": "Refugiado temporal (misión)", "custom_title": "", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "Child27", "adulthood": ""}, "skills": [{"def": "Shooting", "level": 3, "passion": "None"}, {"def": "Melee", "level": 1, "passion": "Minor"}, {"def": "Construction", "level": 3, "passion": "None"}, {"def": "Mining", "level": 1, "passion": "None"}, {"def": "Cooking", "level": 2, "passion": "None"}, {"def": "Plants", "level": 1, "passion": "Minor"}, {"def": "Animals", "level": 0, "passion": "None"}, {"def": "Crafting", "level": 2, "passion": "None"}, {"def": "Artistic", "level": 3, "passion": "None"}, {"def": "Medicine", "level": 1, "passion": "Major"}, {"def": "Social", "level": 3, "passion": "None"}, {"def": "Intellectual", "level": 0, "passion": "None"}], "weapons": [{"def": "Gun_Autopistol", "quality": "Normal", "health": 100}], "armor": [{"def": "Apparel_KidRomper", "stuff": "Leather_Plain", "quality": "Poor", "health": 64}, {"def": "Apparel_KidParka", "stuff": "Cloth", "quality": "Poor", "health": 25}, {"def": "Apparel_Tuque", "stuff": "Cloth", "quality": "Poor", "health": 41}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Baseliner", "xenogenes": []}, "traits": [{"def": "FastLearner", "degree": 0}, {"def": "DrugDesire", "degree": 1}], "bionics": [], "quest_tags": ["Quest69.lodgers"]}, {"id": "Human968500", "name": "Katia Krause", "nick": "Katia", "def": "Human", "kindDef": "Refugee", "status": "En mapa", "is_refugee": true, "source_file": "maps/000_0_save", "location": "Mapa 0 (WorldObject_264)", "role": {"summary": "Refugiado temporal (misión)", "custom_title": "", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "SicklyChild55", "adulthood": "Ranger96"}, "skills": [{"def": "Shooting", "level": 5, "passion": "Minor"}, {"def": "Melee", "level": 0, "passion": "None"}, {"def": "Construction", "level": 0, "passion": "None"}, {"def": "Mining", "level": 2, "passion": "None"}, {"def": "Cooking", "level": 1, "passion": "None"}, {"def": "Plants", "level": 11, "passion": "Major"}, {"def": "Animals", "level": 4, "passion": "None"}, {"def": "Crafting", "level": 3, "passion": "None"}, {"def": "Artistic", "level": 3, "passion": "None"}, {"def": "Medicine", "level": 7, "passion": "Major"}, {"def": "Social", "level": 0, "passion": "None"}, {"def": "Intellectual", "level": 6, "passion": "Minor"}], "weapons": [{"def": "MeleeWeapon_Club", "stuff": "WoodLog", "health": 28}], "armor": [{"def": "Apparel_Pants", "stuff": "Leather_Light", "quality": "Poor", "health": 19}, {"def": "Apparel_CollarShirt", "stuff": "Leather_Fox", "quality": "Poor", "health": 51}, {"def": "Apparel_Parka", "stuff": "Cloth", "quality": "Poor", "health": 68}, {"def": "Apparel_Tuque", "stuff": "Cloth", "quality": "Poor", "health": 26}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Baseliner", "xenogenes": []}, "traits": [{"def": "FastLearner", "degree": 0}], "bionics": [], "quest_tags": ["Quest77.lodgers"]}, {"id": "Human968506", "name": "Olesya Howe", "nick": "Olesya", "def": "Human", "kindDef": "Refugee", "status": "En mapa", "is_refugee": true, "source_file": "maps/000_0_save", "location": "Mapa 0 (WorldObject_264)", "role": {"summary": "Refugiado temporal (misión)", "custom_title": "", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "SicklyChild55", "adulthood": "Logger95"}, "skills": [{"def": "Shooting", "level": 4, "passion": "Minor"}, {"def": "Melee", "level": 0, "passion": "None"}, {"def": "Construction", "level": 1, "passion": "None"}, {"def": "Mining", "level": 4, "passion": "None"}, {"def": "Cooking", "level": 2, "passion": "None"}, {"def": "Plants", "level": 12, "passion": "Major"}, {"def": "Animals", "level": 1, "passion": "None"}, {"def": "Crafting", "level": 4, "passion": "None"}, {"def": "Artistic", "level": 2, "passion": "None"}, {"def": "Medicine", "level": 9, "passion": "Major"}, {"def": "Social", "level": 0, "passion": "None"}, {"def": "Intellectual", "level": 5, "passion": "Minor"}], "weapons": [{"def": "MeleeWeapon_Club", "stuff": "WoodLog", "health": 17}], "armor": [{"def": "Apparel_Pants", "stuff": "Leather_Light", "health": 35}, {"def": "Apparel_BasicShirt", "stuff": "WoolSheep", "quality": "Normal", "health": 47}, {"def": "Apparel_Duster", "stuff": "Cloth", "health": 92}, {"def": "Apparel_Tuque", "stuff": "Cloth", "quality": "Poor", "health": 23}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Baseliner", "xenogenes": []}, "traits": [{"def": "Masochist", "degree": 0}, {"def": "Ascetic", "degree": 0}, {"def": "SpeedOffset", "degree": 1}], "bionics": [], "quest_tags": ["Quest77.lodgers"]}, {"id": "Human968512", "name": "Adam Burgess", "nick": "Burgess", "def": "Human", "kindDef": "Refugee", "status": "En mapa", "is_refugee": true, "source_file": "maps/000_0_save", "location": "Mapa 0 (WorldObject_264)", "role": {"summary": "Refugiado temporal (misión)", "custom_title": "", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "SicklyChild55", "adulthood": "Veterinarian99"}, "skills": [{"def": "Shooting", "level": 2, "passion": "None"}, {"def": "Melee", "level": 0, "passion": "None"}, {"def": "Construction", "level": 0, "passion": "None"}, {"def": "Mining", "level": 3, "passion": "None"}, {"def": "Cooking", "level": 0, "passion": "None"}, {"def": "Plants", "level": 5, "passion": "Major"}, {"def": "Animals", "level": 5, "passion": "Major"}, {"def": "Crafting", "level": 1, "passion": "None"}, {"def": "Artistic", "level": 2, "passion": "None"}, {"def": "Medicine", "level": 11, "passion": "Major"}, {"def": "Social", "level": 0, "passion": "None"}, {"def": "Intellectual", "level": 4, "passion": "Minor"}], "weapons": [{"def": "MeleeWeapon_Knife", "stuff": "Steel", "quality": "Poor", "health": 36}], "armor": [{"def": "Apparel_Pants", "stuff": "Cloth", "quality": "Normal", "health": 24}, {"def": "Apparel_BasicShirt", "stuff": "Cloth", "quality": "Poor", "health": 39}, {"def": "Apparel_Sash", "stuff": "Cloth", "quality": "Poor", "health": 23}, {"def": "Apparel_Duster", "stuff": "Cloth", "quality": "Poor", "health": 97}, {"def": "Apparel_Tuque", "stuff": "Cloth", "quality": "Poor", "health": 40}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Baseliner", "xenogenes": []}, "traits": [{"def": "TooSmart", "degree": 0}, {"def": "ShootingAccuracy", "degree": 1}], "bionics": [], "quest_tags": ["Quest77.lodgers"]}, {"id": "Human968519", "name": "Kay Mercado", "nick": "Mercado", "def": "Human", "kindDef": "Refugee", "status": "En mapa", "is_refugee": true, "source_file": "maps/000_0_save", "location": "Mapa 0 (WorldObject_264)", "role": {"summary": "Refugiado temporal (misión)", "custom_title": "", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "MusicalKid86", "adulthood": "EscapedConvict90"}, "skills": [{"def": "Shooting", "level": 1, "passion": "None"}, {"def": "Melee", "level": 3, "passion": "None"}, {"def": "Construction", "level": 0, "passion": "None"}, {"def": "Mining", "level": 9, "passion": "Major"}, {"def": "Cooking", "level": 0, "passion": "None"}, {"def": "Plants", "level": 1, "passion": "None"}, {"def": "Animals", "level": 5, "passion": "Minor"}, {"def": "Crafting", "level": 4, "passion": "Minor"}, {"def": "Artistic", "level": 8, "passion": "Minor"}, {"def": "Medicine", "level": 0, "passion": "None"}, {"def": "Social", "level": 0, "passion": "None"}, {"def": "Intellectual", "level": 1, "passion": "None"}], "weapons": [{"def": "MeleeWeapon_Club", "stuff": "WoodLog", "health": 38}], "armor": [{"def": "Apparel_Pants", "stuff": "Leather_Light", "quality": "Poor", "health": 31}, {"def": "Apparel_BasicShirt", "stuff": "WoolSheep", "quality": "Poor", "health": 58}, {"def": "Apparel_Sash", "stuff": "DevilstrandCloth", "quality": "Poor", "health": 27}, {"def": "Apparel_Jacket", "stuff": "Cloth", "quality": "Poor", "health": 63}, {"def": "Apparel_Tuque", "stuff": "Cloth", "quality": "Poor", "health": 35}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Baseliner", "xenogenes": []}, "traits": [{"def": "SpeedOffset", "degree": -1}, {"def": "PsychicSensitivity", "degree": 1}, {"def": "Industriousness", "degree": -2}], "bionics": [{"def": "PegLeg", "class": "Hediff_AddedPart", "part_index": 46}], "quest_tags": ["Quest77.lodgers"]}, {"id": "Human968526", "name": "Gopup mugow", "nick": "", "def": "Human", "kindDef": "Refugee", "status": "En mapa", "is_refugee": true, "source_file": "maps/000_0_save", "location": "Mapa 0 (WorldObject_264)", "role": {"summary": "Refugiado temporal (misión)", "custom_title": "", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "Child27", "adulthood": ""}, "skills": [{"def": "Shooting", "level": 1, "passion": "None"}, {"def": "Melee", "level": 2, "passion": "None"}, {"def": "Construction", "level": 1, "passion": "None"}, {"def": "Mining", "level": 1, "passion": "None"}, {"def": "Cooking", "level": 1, "passion": "None"}, {"def": "Plants", "level": 1, "passion": "None"}, {"def": "Animals", "level": 2, "passion": "None"}, {"def": "Crafting", "level": 1, "passion": "None"}, {"def": "Artistic", "level": 0, "passion": "None"}, {"def": "Medicine", "level": 1, "passion": "None"}, {"def": "Social", "level": 2, "passion": "None"}, {"def": "Intellectual", "level": 1, "passion": "None"}], "weapons": [{"def": "MeleeWeapon_Knife", "stuff": "Steel", "quality": "Poor", "health": 22}], "armor": [{"def": "Apparel_KidPants", "stuff": "Cloth", "quality": "Poor", "health": 14}, {"def": "Apparel_KidShirt", "stuff": "WoolSheep", "quality": "Poor", "health": 20}, {"def": "Apparel_KidParka", "stuff": "Cloth", "quality": "Poor", "health": 36}, {"def": "Apparel_Tuque", "stuff": "Cloth", "quality": "Poor", "health": 37}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Pigskin", "xenogenes": []}, "traits": [{"def": "DrugDesire", "degree": 2}], "bionics": [], "quest_tags": ["Quest77.lodgers"]}, {"id": "Human870385", "name": "Waldo Francis", "nick": "Francis", "def": "Human", "kindDef": "Refugee", "status": "En mapa", "is_refugee": true, "source_file": "maps/000_0_save", "location": "Mapa 0 (WorldObject_264)", "role": {"summary": "Refugiado temporal (misión)", "custom_title": "", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "Child27", "adulthood": ""}, "skills": [{"def": "Shooting", "level": 2, "passion": "None"}, {"def": "Melee", "level": 2, "passion": "Minor"}, {"def": "Construction", "level": 0, "passion": "None"}, {"def": "Mining", "level": 1, "passion": "None"}, {"def": "Cooking", "level": 1, "passion": "None"}, {"def": "Plants", "level": 3, "passion": "None"}, {"def": "Animals", "level": 3, "passion": "None"}, {"def": "Crafting", "level": 1, "passion": "None"}, {"def": "Artistic", "level": 1, "passion": "None"}, {"def": "Medicine", "level": 0, "passion": "None"}, {"def": "Social", "level": 0, "passion": "Minor"}, {"def": "Intellectual", "level": 2, "passion": "Minor"}], "weapons": [], "armor": [{"def": "Apparel_KidRomper", "stuff": "Leather_Light", "quality": "Poor", "health": 46}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Baseliner", "xenogenes": []}, "traits": [{"def": "QuickSleeper", "degree": 0}, {"def": "Recluse", "degree": 0}], "bionics": [], "quest_tags": ["Quest69.lodgers"]}, {"id": "Human82819", "name": "Basil \"Bebe\" Batter", "nick": "Bebe", "def": "Human", "kindDef": "Researcher", "status": "En mapa", "is_refugee": false, "source_file": "maps/000_23_save", "location": "Mapa 23 (WorldObject_357)", "role": {"summary": "Enfermera", "custom_title": "Enfermera", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "Empath47", "adulthood": "FearfulChef49"}, "skills": [{"def": "Shooting", "level": 4, "passion": "None"}, {"def": "Melee", "level": 1, "passion": "None"}, {"def": "Construction", "level": 10, "passion": "Minor"}, {"def": "Mining", "level": 0, "passion": "None"}, {"def": "Cooking", "level": 3, "passion": "None"}, {"def": "Plants", "level": 12, "passion": "Major"}, {"def": "Animals", "level": 11, "passion": "None"}, {"def": "Crafting", "level": 1, "passion": "None"}, {"def": "Artistic", "level": 3, "passion": "Major"}, {"def": "Medicine", "level": 9, "passion": "Major"}, {"def": "Social", "level": 4, "passion": "None"}, {"def": "Intellectual", "level": 9, "passion": "Major"}], "weapons": [], "armor": [{"def": "Apparel_CollarShirt", "stuff": "Leather_Light", "quality": "Normal", "health": 53}, {"def": "Apparel_Pants", "stuff": "Leather_GuineaPig", "quality": "Good", "health": 41}, {"def": "Apparel_FirefoampopPack", "health": 31}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Baseliner", "xenogenes": []}, "traits": [{"def": "NightOwl", "degree": 0}, {"def": "Nimble", "degree": 0}], "bionics": [], "quest_tags": ["Quest2.pawn"]}, {"id": "Human693955", "name": "Ivy Hailsham", "nick": "Hailsham", "def": "Human", "kindDef": "Researcher", "status": "En mapa", "is_refugee": false, "source_file": "maps/000_23_save", "location": "Mapa 23 (WorldObject_357)", "role": {"summary": "(sin título asignado)", "custom_title": "", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "BuddingArtist44", "adulthood": "LoreKeeper51"}, "skills": [{"def": "Shooting", "level": 3, "passion": "None"}, {"def": "Melee", "level": 0, "passion": "None"}, {"def": "Construction", "level": 1, "passion": "None"}, {"def": "Mining", "level": 4, "passion": "None"}, {"def": "Cooking", "level": 5, "passion": "Minor"}, {"def": "Plants", "level": 2, "passion": "None"}, {"def": "Animals", "level": 5, "passion": "None"}, {"def": "Crafting", "level": 0, "passion": "None"}, {"def": "Artistic", "level": 11, "passion": "Major"}, {"def": "Medicine", "level": 9, "passion": "Major"}, {"def": "Social", "level": 9, "passion": "Minor"}, {"def": "Intellectual", "level": 8, "passion": "Minor"}], "weapons": [], "armor": [{"def": "Apparel_TribalA", "stuff": "Leather_Light", "quality": "Normal", "health": 98}, {"def": "Apparel_Parka", "stuff": "Cloth", "quality": "Normal", "health": 156}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Highmate", "xenogenes": ["Body_Thin", "Body_Standard", "Skin_SheerWhite", "Skin_Blue", "Skin_Purple", "Hair_Grayless", "Hair_SnowWhite", "Hair_LongOnly", "Beauty_Beautiful", "PsychicAbility_Enhanced", "ViolenceDisabled", "KindInstinct", "Delicate", "Mood_Sanguine", "MaxTemp_SmallDecrease", "Libido_High", "PsychicBonding", "AptitudeTerrible_Mining", "AptitudeTerrible_Plants", "AptitudeRemarkable_Social"]}, "traits": [{"def": "SlowLearner", "degree": 0}, {"def": "Beauty", "degree": -2}, {"def": "Immunity", "degree": -1}, {"def": "Kind", "degree": 0}, {"def": "Delicate", "degree": 0}], "bionics": [{"def": "WoodenFoot", "class": "Hediff_AddedPart", "part_index": 49}], "quest_tags": []}, {"id": "Human584866", "name": "Ittosh \"Rocko\" wushys", "nick": "Rocko", "def": "Human", "kindDef": "Researcher", "status": "En mapa", "is_refugee": false, "source_file": "maps/000_23_save", "location": "Mapa 23 (WorldObject_357)", "role": {"summary": "(sin título asignado)", "custom_title": "", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "WreckageExplorer93", "adulthood": "Drifter67"}, "skills": [{"def": "Shooting", "level": 2, "passion": "None"}, {"def": "Melee", "level": 1, "passion": "None"}, {"def": "Construction", "level": 3, "passion": "None"}, {"def": "Mining", "level": 3, "passion": "None"}, {"def": "Cooking", "level": 5, "passion": "Minor"}, {"def": "Plants", "level": 0, "passion": "None"}, {"def": "Animals", "level": 8, "passion": "Major"}, {"def": "Crafting", "level": 1, "passion": "None"}, {"def": "Artistic", "level": 0, "passion": "None"}, {"def": "Medicine", "level": 4, "passion": "Minor"}, {"def": "Social", "level": 4, "passion": "Minor"}, {"def": "Intellectual", "level": 7, "passion": "Major"}], "weapons": [{"def": "Gun_ChainShotgun", "quality": "Excellent", "health": 99}], "armor": [{"def": "Apparel_FlakVest", "quality": "Normal", "health": 157}, {"def": "Apparel_SimpleHelmet", "stuff": "Steel", "quality": "Normal", "health": 79}], "powers": {"abilities": [{"def": "AnimalWarcall", "class": "Ability"}], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Yttakin", "xenogenes": []}, "traits": [{"def": "Abrasive", "degree": 0}, {"def": "Masochist", "degree": 0}, {"def": "PsychicSensitivity", "degree": -1}], "bionics": [], "quest_tags": []}, {"id": "Human820", "name": "Albina Perry", "nick": "Perry", "def": "Human", "kindDef": "Researcher", "status": "En mapa", "is_refugee": false, "source_file": "maps/000_23_save", "location": "Mapa 23 (WorldObject_357)", "role": {"summary": "Cientifica lider | Realeza: Yeoman", "custom_title": "Cientifica lider", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [{"def": "Yeoman", "faction": "Faction_7"}], "childhood": "VatgrownSoldier8", "adulthood": "Builder96"}, "skills": [{"def": "Shooting", "level": 11, "passion": "Minor"}, {"def": "Melee", "level": 7, "passion": "Minor"}, {"def": "Construction", "level": 15, "passion": "Major"}, {"def": "Mining", "level": 4, "passion": "None"}, {"def": "Cooking", "level": 3, "passion": "None"}, {"def": "Plants", "level": 6, "passion": "None"}, {"def": "Animals", "level": 3, "passion": "None"}, {"def": "Crafting", "level": 1, "passion": "None"}, {"def": "Artistic", "level": 3, "passion": "None"}, {"def": "Medicine", "level": 4, "passion": "None"}, {"def": "Social", "level": 3, "passion": "None"}, {"def": "Intellectual", "level": 3, "passion": "None"}], "weapons": [{"def": "Gun_LMG", "quality": "Masterwork", "health": 99}], "armor": [{"def": "Apparel_Pants", "stuff": "Cloth", "quality": "Normal", "health": 58}, {"def": "Apparel_BasicShirt", "stuff": "Leather_Plain", "quality": "Normal", "health": 91}, {"def": "Apparel_Sash", "stuff": "Cloth", "quality": "Normal", "health": 24}, {"def": "Apparel_FlakJacket", "quality": "Normal", "health": 161}, {"def": "Apparel_FirefoampopPack", "health": 76}, {"def": "Apparel_SimpleHelmet", "stuff": "Steel", "quality": "Normal", "health": 74}], "powers": {"abilities": [{"def": "Stun", "class": "Psycast"}], "royalty_permits": [], "special_hediffs": [{"type": "Psylink", "def": "PsychicAmplifier", "detail": "Nivel 1"}], "creepjoiner": {}, "xenotype": "Baseliner", "xenogenes": []}, "traits": [{"def": "Tough", "degree": 0}], "bionics": [{"def": "PsychicAmplifier", "class": "Hediff_Psylink", "level": 1, "part_index": 15}], "quest_tags": ["Quest6.Bestowing", "Quest6.target", "Quest74.Bestowing", "Quest74.target"]}, {"id": "Human727500", "name": "Sherrie \"Sheriff\" Notting", "nick": "Sheriff", "def": "Human", "kindDef": "Researcher", "status": "En mapa", "is_refugee": false, "source_file": "maps/000_23_save", "location": "Mapa 23 (WorldObject_357)", "role": {"summary": "(sin título asignado)", "custom_title": "", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "ShopKid36", "adulthood": ""}, "skills": [{"def": "Shooting", "level": 8, "passion": "Major"}, {"def": "Melee", "level": 2, "passion": "None"}, {"def": "Construction", "level": 6, "passion": "Minor"}, {"def": "Mining", "level": 0, "passion": "None"}, {"def": "Cooking", "level": 5, "passion": "Minor"}, {"def": "Plants", "level": 4, "passion": "None"}, {"def": "Animals", "level": 3, "passion": "None"}, {"def": "Crafting", "level": 1, "passion": "None"}, {"def": "Artistic", "level": 2, "passion": "None"}, {"def": "Medicine", "level": 4, "passion": "None"}, {"def": "Social", "level": 7, "passion": "Minor"}, {"def": "Intellectual", "level": 5, "passion": "Minor"}], "weapons": [{"def": "Gun_LMG", "quality": "Good", "health": 100}], "armor": [{"def": "Apparel_Pants", "stuff": "Hyperweave", "quality": "Good", "health": 232}, {"def": "Apparel_CollarShirt", "stuff": "Hyperweave", "quality": "Good", "health": 216}, {"def": "Apparel_ArmorRecon", "quality": "Normal", "health": 247}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Baseliner", "xenogenes": []}, "traits": [{"def": "Nimble", "degree": 0}, {"def": "GreatMemory", "degree": 0}], "bionics": [], "quest_tags": []}, {"id": "Human829140", "name": "Jim \"Kwikk\" Floden", "nick": "Kwikk", "def": "Human", "kindDef": "Researcher", "status": "En mapa", "is_refugee": false, "source_file": "maps/000_23_save", "location": "Mapa 23 (WorldObject_357)", "role": {"summary": "(sin título asignado)", "custom_title": "", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "Bully70", "adulthood": "HearthTender66"}, "skills": [{"def": "Shooting", "level": 9, "passion": "Major"}, {"def": "Melee", "level": 2, "passion": "None"}, {"def": "Construction", "level": 3, "passion": "Minor"}, {"def": "Mining", "level": 4, "passion": "Minor"}, {"def": "Cooking", "level": 7, "passion": "Major"}, {"def": "Plants", "level": 2, "passion": "None"}, {"def": "Animals", "level": 0, "passion": "None"}, {"def": "Crafting", "level": 6, "passion": "Minor"}, {"def": "Artistic", "level": 2, "passion": "None"}, {"def": "Medicine", "level": 4, "passion": "None"}, {"def": "Social", "level": 2, "passion": "None"}, {"def": "Intellectual", "level": 1, "passion": "None"}], "weapons": [{"def": "Gun_MachinePistol", "quality": "Good", "health": 100}], "armor": [{"def": "Apparel_Pants", "stuff": "Leather_Plain", "quality": "Good", "health": 126}, {"def": "Apparel_Sash", "stuff": "Cloth", "quality": "Poor", "health": 37}, {"def": "Apparel_Parka", "stuff": "Leather_Plain", "quality": "Normal", "health": 193}, {"def": "Apparel_EltexSkullcap", "quality": "Poor", "health": 74}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Baseliner", "xenogenes": []}, "traits": [{"def": "Undergrounder", "degree": 0}, {"def": "NaturalMood", "degree": -2}], "bionics": [], "quest_tags": ["Quest65.pawn"]}, {"id": "CreepJoiner101572", "name": "Shiro Draganov", "nick": "", "def": "CreepJoiner", "kindDef": "Researcher", "status": "En mapa", "is_refugee": false, "source_file": "maps/000_23_save", "location": "Mapa 23 (WorldObject_357)", "role": {"summary": "Invetigador", "custom_title": "Invetigador", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "UnknownChildhood", "adulthood": "UnknownAdulthood"}, "skills": [{"def": "Shooting", "level": 8, "passion": "None"}, {"def": "Melee", "level": 2, "passion": "None"}, {"def": "Construction", "level": 1, "passion": "None"}, {"def": "Mining", "level": 1, "passion": "None"}, {"def": "Cooking", "level": 2, "passion": "None"}, {"def": "Plants", "level": 10, "passion": "Minor"}, {"def": "Animals", "level": 1, "passion": "None"}, {"def": "Crafting", "level": 4, "passion": "Minor"}, {"def": "Artistic", "level": 3, "passion": "None"}, {"def": "Medicine", "level": 2, "passion": "None"}, {"def": "Social", "level": 1, "passion": "None"}, {"def": "Intellectual", "level": 20, "passion": "Major"}], "weapons": [{"def": "Gun_PumpShotgun", "quality": "Normal", "health": 97}], "armor": [{"def": "Apparel_Pants", "stuff": "Synthread", "quality": "Good", "health": 76}, {"def": "Apparel_Parka", "stuff": "Leather_Bluefur", "quality": "Excellent", "health": 208}, {"def": "Apparel_SimpleHelmet", "stuff": "Steel", "quality": "Normal", "health": 69}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [{"type": "Mechlink", "def": "MechlinkImplant", "detail": "Mecanitor"}], "creepjoiner": {"form": "LoneGenius", "benefit": "Occultist", "downside": "Disturbing", "rejection": "AggressiveRejection", "aggressive": "Assault"}, "xenotype": "Baseliner", "xenogenes": []}, "traits": [{"def": "TooSmart", "degree": 0}, {"def": "Abrasive", "degree": 0}, {"def": "Industriousness", "degree": -1}, {"def": "Occultist", "degree": 0}, {"def": "Disturbing", "degree": 0}], "bionics": [{"def": "MechlinkImplant", "class": "Hediff_Mechlink", "part_index": 15}], "quest_tags": ["Quest7.pawn", "Quest76.asker"]}, {"id": "Human870", "name": "Miguel Villajos", "nick": "Villajos", "def": "Human", "kindDef": "Researcher", "status": "En mapa", "is_refugee": false, "source_file": "maps/000_23_save", "location": "Mapa 23 (WorldObject_357)", "role": {"summary": "Multi-tecnico", "custom_title": "Multi-tecnico", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "MusicalKid86", "adulthood": "Colonist97"}, "skills": [{"def": "Shooting", "level": 6, "passion": "None"}, {"def": "Melee", "level": 2, "passion": "None"}, {"def": "Construction", "level": 9, "passion": "Minor"}, {"def": "Mining", "level": 1, "passion": "None"}, {"def": "Cooking", "level": 7, "passion": "Minor"}, {"def": "Plants", "level": 9, "passion": "Minor"}, {"def": "Animals", "level": 1, "passion": "None"}, {"def": "Crafting", "level": 1, "passion": "None"}, {"def": "Artistic", "level": 8, "passion": "Major"}, {"def": "Medicine", "level": 8, "passion": "Minor"}, {"def": "Social", "level": 0, "passion": "None"}, {"def": "Intellectual", "level": 3, "passion": "None"}], "weapons": [{"def": "Gun_HeavySMG", "quality": "Normal", "health": 100}], "armor": [{"def": "Apparel_BasicShirt", "stuff": "Leather_GuineaPig", "quality": "Good", "health": 46}, {"def": "Apparel_Pants", "stuff": "Leather_Plain", "quality": "Normal", "health": 126}, {"def": "Apparel_PlateArmor", "stuff": "Steel", "quality": "Good", "health": 264}, {"def": "Apparel_SimpleHelmet", "stuff": "Steel", "quality": "Normal", "health": 77}], "powers": {"abilities": [{"def": "Chunkskip", "class": "Psycast"}], "royalty_permits": [], "special_hediffs": [{"type": "Psylink", "def": "PsychicAmplifier", "detail": "Nivel 1"}], "creepjoiner": {}, "xenotype": "Baseliner", "xenogenes": []}, "traits": [{"def": "Abrasive", "degree": 0}, {"def": "Greedy", "degree": 0}, {"def": "Gourmand", "degree": 0}], "bionics": [{"def": "FleshmassLung", "class": "Hediff_AddedPart", "part_index": 7}, {"def": "PsychicAmplifier", "class": "Hediff_Psylink", "level": 1, "part_index": 15}], "quest_tags": []}, {"id": "Human3612", "name": "Gil \"Giggles\" Durnin", "nick": "Giggles", "def": "Human", "kindDef": "Researcher", "status": "En mapa", "is_refugee": false, "source_file": "maps/000_23_save", "location": "Mapa 23 (WorldObject_357)", "role": {"summary": "Seguridad", "custom_title": "Seguridad", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "TraumatizedYouth87", "adulthood": ""}, "skills": [{"def": "Shooting", "level": 10, "passion": "Major"}, {"def": "Melee", "level": 3, "passion": "Minor"}, {"def": "Construction", "level": 1, "passion": "None"}, {"def": "Mining", "level": 6, "passion": "Minor"}, {"def": "Cooking", "level": 2, "passion": "None"}, {"def": "Plants", "level": 4, "passion": "None"}, {"def": "Animals", "level": 1, "passion": "None"}, {"def": "Crafting", "level": 3, "passion": "None"}, {"def": "Artistic", "level": 3, "passion": "None"}, {"def": "Medicine", "level": 6, "passion": "Major"}, {"def": "Social", "level": 2, "passion": "None"}, {"def": "Intellectual", "level": 3, "passion": "None"}], "weapons": [], "armor": [{"def": "Apparel_BasicShirt", "stuff": "Synthread", "quality": "Normal", "health": 93}, {"def": "Apparel_Pants", "stuff": "Synthread", "quality": "Normal", "health": 95}, {"def": "Apparel_PlateArmor", "stuff": "Steel", "quality": "Excellent", "health": 229}, {"def": "Apparel_SimpleHelmet", "stuff": "Steel", "quality": "Poor", "health": 85}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Baseliner", "xenogenes": []}, "traits": [{"def": "Industriousness", "degree": -1}], "bionics": [], "quest_tags": []}, {"id": "Human724032", "name": "Yoosh wttytt", "nick": "", "def": "Human", "kindDef": "Researcher", "status": "En mapa", "is_refugee": false, "source_file": "maps/000_23_save", "location": "Mapa 23 (WorldObject_357)", "role": {"summary": "(sin título asignado)", "custom_title": "", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "Pyromaniac18", "adulthood": "CaveworldIlluminator95"}, "skills": [{"def": "Shooting", "level": 5, "passion": "None"}, {"def": "Melee", "level": 0, "passion": "None"}, {"def": "Construction", "level": 6, "passion": "Minor"}, {"def": "Mining", "level": 4, "passion": "None"}, {"def": "Cooking", "level": 0, "passion": "None"}, {"def": "Plants", "level": 2, "passion": "None"}, {"def": "Animals", "level": 12, "passion": "Major"}, {"def": "Crafting", "level": 0, "passion": "None"}, {"def": "Artistic", "level": 8, "passion": "Major"}, {"def": "Medicine", "level": 6, "passion": "None"}, {"def": "Social", "level": 0, "passion": "None"}, {"def": "Intellectual", "level": 1, "passion": "None"}], "weapons": [{"def": "Gun_MachinePistol", "quality": "Good", "health": 100}], "armor": [{"def": "Apparel_Pants", "stuff": "Leather_Plain", "quality": "Normal", "health": 90}, {"def": "Apparel_Parka", "stuff": "Leather_Camel", "quality": "Normal", "health": 225}], "powers": {"abilities": [{"def": "AnimalWarcall", "class": "Ability"}], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Yttakin", "xenogenes": []}, "traits": [{"def": "Pyromaniac", "degree": 0}, {"def": "Undergrounder", "degree": 0}, {"def": "Nudist", "degree": 0}, {"def": "PsychicSensitivity", "degree": -1}], "bionics": [], "quest_tags": []}, {"id": "Human3602", "name": "Kieri Sovara", "nick": "", "def": "Human", "kindDef": "Researcher", "status": "En mapa", "is_refugee": false, "source_file": "maps/000_23_save", "location": "Mapa 23 (WorldObject_357)", "role": {"summary": "(sin título asignado)", "custom_title": "", "is_faction_leader": false, "ideo_roles": [], "royalty_titles": [], "childhood": "CultChild3", "adulthood": "MedievalLord57"}, "skills": [{"def": "Shooting", "level": 12, "passion": "Minor"}, {"def": "Melee", "level": 10, "passion": "Minor"}, {"def": "Construction", "level": 0, "passion": "None"}, {"def": "Mining", "level": 0, "passion": "None"}, {"def": "Cooking", "level": 3, "passion": "None"}, {"def": "Plants", "level": 0, "passion": "None"}, {"def": "Animals", "level": 2, "passion": "None"}, {"def": "Crafting", "level": 1, "passion": "None"}, {"def": "Artistic", "level": 7, "passion": "Minor"}, {"def": "Medicine", "level": 0, "passion": "None"}, {"def": "Social", "level": 14, "passion": "Major"}, {"def": "Intellectual", "level": 0, "passion": "None"}], "weapons": [{"def": "Gun_SniperRifle", "quality": "Normal", "health": 96}], "armor": [{"def": "Apparel_BasicShirt", "stuff": "Synthread", "quality": "Normal", "health": 105}, {"def": "Apparel_FlakVest", "quality": "Normal", "health": 178}, {"def": "Apparel_FlakPants", "quality": "Normal", "health": 175}, {"def": "Apparel_Parka", "stuff": "Hyperweave", "quality": "Normal", "health": 404}, {"def": "Apparel_SimpleHelmet", "stuff": "Steel", "quality": "Normal", "health": 85}], "powers": {"abilities": [], "royalty_permits": [], "special_hediffs": [], "creepjoiner": {}, "xenotype": "Baseliner", "xenogenes": []}, "traits": [{"def": "GreatMemory", "degree": 0}, {"def": "PsychicSensitivity", "degree": 2}], "bionics": [{"def": "VenomTalon", "class": "Hediff_Implant", "part_index": 31}], "quest_tags": []}]}</script>
 <script>
@@ -975,14 +1054,242 @@ const ES = {
     SolarPinhole: "Agujero solar",
     Stun: "Aturdir"
   },
+  traitDesc: {
+    "Abrasive:0": {
+      desc: "Suele decir exactamente lo que piensa, aunque sea ofensivo o imprudente.",
+      effect: "Insulta con más frecuencia; peores relaciones sociales."
+    },
+    "Ascetic:0": {
+      desc: "Prefiere una vida austera y se conforma con dormitorios humildes y comida simple.",
+      effect: "Mejor humor en cuartos pobres; no le molestan las comidas crudas o simples."
+    },
+    "Beauty:-2": {
+      desc: "Su apariencia genera rechazo inmediato en casi cualquier persona.",
+      effect: "Belleza -2 · Gran penalización de opinión social."
+    },
+    "Bloodlust:0": {
+      desc: "Disfruta del combate y de herir o ver morir a otros.",
+      effect: "No le afectan los cadáveres; gana humor al matar; inicia más peleas sociales."
+    },
+    "Delicate:0": {
+      desc: "Su cuerpo es frágil y soporta mal los golpes y las heridas.",
+      effect: "Recibe +15% de daño en combate."
+    },
+    "DislikesMen:0": {
+      desc: "Siente una profunda desconfianza y antipatía hacia los hombres.",
+      effect: "Opinión social -25 hacia personajes masculinos."
+    },
+    "Disturbing:0": {
+      desc: "Tiene una presencia inquietante y perturbadora que incomoda a quienes lo rodean (Anomalía).",
+      effect: "Reduce la opinión social de los demás y puede dar mal humor cercano."
+    },
+    "DrugDesire:1": {
+      desc: "Tiene un fuerte interés por las drogas recreativas y tiende a consumirlas con frecuencia.",
+      effect: "Puede iniciar atracones de drogas si no se le controla."
+    },
+    "DrugDesire:2": {
+      desc: "Vive obsesionado con las sustancias químicas y busca consumirlas constantemente.",
+      effect: "Mayor riesgo de atracones químicos y necesidad de satisfacer su deseo."
+    },
+    "FastLearner:0": {
+      desc: "Capta y domina nuevas habilidades mucho más rápido que el promedio.",
+      effect: "Velocidad global de aprendizaje +75%."
+    },
+    "Gourmand:0": {
+      desc: "Su vida gira en torno a la comida y es propenso a perder el control en la despensa.",
+      effect: "+4 en Cocina · Puede sufrir crisis de atracón de comida."
+    },
+    "GreatMemory:0": {
+      desc: "Conserva con facilidad lo aprendido incluso sin practicarlo a menudo.",
+      effect: "Pérdida de experiencia por desuso reducida a la mitad."
+    },
+    "Greedy:0": {
+      desc: "Exige un dormitorio realmente lujoso para estar satisfecho.",
+      effect: "Penalización de humor si su habitación no es impresionante."
+    },
+    "Immunity:-1": {
+      desc: "Su sistema inmunitario es débil y contrae infecciones o enfermedades con facilidad.",
+      effect: "Contrae enfermedades con mayor frecuencia."
+    },
+    "Industriousness:-2": {
+      desc: "Evita esforzarse y trabaja muy por debajo del ritmo normal.",
+      effect: "Velocidad de trabajo global -35%."
+    },
+    "Industriousness:-1": {
+      desc: "Prefiere tomarse las cosas con calma y suele rendir menos que el resto.",
+      effect: "Velocidad de trabajo global -20%."
+    },
+    "Kind:0": {
+      desc: "Es una persona bondadosa que rara vez insulta y suele animar a sus compañeros.",
+      effect: "No insulta ni juzga por apariencia; da bonificación de humor a otros."
+    },
+    "Masochist:0": {
+      desc: "Encuentra cierto placer en el dolor físico.",
+      effect: "Recibe humor positivo cuanto más dolor físico sufre."
+    },
+    "NaturalMood:-2": {
+      desc: "Ve siempre el lado negativo y su ánimo base es crónicamente bajo.",
+      effect: "Humor permanente -12."
+    },
+    "NaturalMood:2": {
+      desc: "Mantiene una actitud positiva sin importar las circunstancias.",
+      effect: "Humor permanente +12."
+    },
+    "Nerves:2": {
+      desc: "Conserva la calma incluso bajo una presión extrema.",
+      effect: "Umbral de colapso mental -18% (mucho más resistente al estrés)."
+    },
+    "NightOwl:0": {
+      desc: "Prefiere trabajar de noche y descansar durante el día.",
+      effect: "Humor positivo si está despierto entre 23:00 y 06:00; negativo de día."
+    },
+    "Nimble:0": {
+      desc: "Posee reflejos sobresalientes para el combate cuerpo a cuerpo.",
+      effect: "Probabilidad de esquivar en cuerpo a cuerpo +15; menos trampas activadas."
+    },
+    "Nudist:0": {
+      desc: "Se siente libre y feliz cuando no lleva ropa puesta.",
+      effect: "Humor positivo estando desnudo; penalización si lleva ropa en exceso."
+    },
+    "Occultist:0": {
+      desc: "Tiene facilidad innata para comprender rituales oscuros y fenómenos de Anomalía.",
+      effect: "+50% de sensibilidad y eficiencia en estudios/rituales psíquicos y ocultos."
+    },
+    "PsychicSensitivity:-1": {
+      desc: "Su mente responde menos a ondas, pulsos y poderes psíquicos.",
+      effect: "Sensibilidad psíquica -50%."
+    },
+    "PsychicSensitivity:1": {
+      desc: "Su mente es más receptiva a la energía psíquica.",
+      effect: "Sensibilidad psíquica +40% (mejor para psycasts, peor ante pulsos negativos)."
+    },
+    "PsychicSensitivity:2": {
+      desc: "Su mente vibra intensamente con cualquier fenómeno psíquico.",
+      effect: "Sensibilidad psíquica +80% (máximo potencial psíquico, muy vulnerable a drones)."
+    },
+    "Psychopath:0": {
+      desc: "Carece de empatía: no le importan el sufrimiento ajeno ni los actos crueles.",
+      effect: "Inmune a penalizaciones por desollar, ejecutar o ver morir; tampoco recibe bonus sociales."
+    },
+    "Pyromaniac:0": {
+      desc: "Le fascina el fuego y nunca lo apagará.",
+      effect: "No combate incendios · Puede sufrir crisis mentales de incendio provocado."
+    },
+    "QuickSleeper:0": {
+      desc: "Necesita mucho menos tiempo en cama para recuperarse por completo.",
+      effect: "Velocidad de descanso +50%."
+    },
+    "Recluse:0": {
+      desc: "Prefiere la soledad y rinde mejor en colonias pequeñas.",
+      effect: "Humor positivo con pocos colonos; penalización en colonias grandes."
+    },
+    "ShootingAccuracy:-1": {
+      desc: "Dispara más rápido de lo normal a costa de perder algo de puntería.",
+      effect: "Tiempo de apuntado -50% · Precisión de tiro -5."
+    },
+    "ShootingAccuracy:1": {
+      desc: "Apunta con paciencia y precisión quirúrgica antes de disparar.",
+      effect: "Tiempo de apuntado +25% · Precisión de tiro +5."
+    },
+    "SlowLearner:0": {
+      desc: "Le cuesta más tiempo asimilar nuevas tareas y conocimientos.",
+      effect: "Velocidad global de aprendizaje -75%."
+    },
+    "SpeedOffset:-1": {
+      desc: "Se desplaza algo más despacio que una persona promedio.",
+      effect: "Velocidad de movimiento -0,2 c/s."
+    },
+    "SpeedOffset:1": {
+      desc: "Camina y corre a un paso notablemente más ágil.",
+      effect: "Velocidad de movimiento +0,2 c/s."
+    },
+    "TooSmart:0": {
+      desc: "Su intelecto es extraordinario, aunque también más difícil de mantener estable.",
+      effect: "Aprendizaje global +75% · Umbral de colapso mental +12%."
+    },
+    "Tough:0": {
+      desc: "Tiene una resistencia física impresionante y aguanta muchísimo castigo.",
+      effect: "Recibe solo la mitad del daño (50%)."
+    },
+    "Undergrounder:0": {
+      desc: "Adora vivir y trabajar bajo tierra y no necesita ver el cielo.",
+      effect: "No sufre penalizaciones por encierro ni oscuridad subterránea."
+    }
+  },
+  abilityDesc: {
+    AnimalWarcall: {
+      desc: "Emite un rugido grave que altera a un animal salvaje cercano y lo vuelve cazahombres contra los enemigos.",
+      effect: "Habilidad genética de Yttakin · Útil para distraer o emboscar incursiones."
+    },
+    Chunkskip: {
+      desc: "Teletransporta hasta 5 trozos de roca cercanos hacia el punto elegido.",
+      effect: "Psicompoder (Nv. 1) · Crea cobertura improvisada en pleno combate."
+    },
+    SolarPinhole: {
+      desc: "Abre un microportal solar que emite luz brillante y calor suave en la zona durante varios días.",
+      effect: "Psicompoder (Nv. 1) · Ideal para iluminar minas o evitar el frío extremo."
+    },
+    Stun: {
+      desc: "Perturba brevemente el sistema motor del objetivo, dejándolo incapacitado para moverse o disparar.",
+      effect: "Psicompoder (Nv. 1) · Control rápido en combate."
+    }
+  },
+  powerHediffDesc: {
+    PsychicAmplifier: {
+      desc: "Implante neural que permite canalizar energía psíquica, acumular psicofoco y lanzar psicompoderes (psycasts).",
+      effect: "A mayor nivel, mayor variedad de psicompoderes y capacidad psíquica."
+    },
+    MechlinkImplant: {
+      desc: "Interfaz cerebral que vincula al colono con la red de mecanoides de la colonia (Mecanitor).",
+      effect: "Permite gestar, reparar y comandar mecanoides aliados."
+    },
+    Ghoul: {
+      desc: "Humano mutado por Anomalía en un combatiente frenético y regenerativo.",
+      effect: "Solo combate cuerpo a cuerpo y se alimenta de carne."
+    },
+    Regeneration: {
+      desc: "Acelera notablemente el cierre de heridas y la recuperación física.",
+      effect: "Regeneración continua de salud."
+    }
+  },
+  xenotypeDesc: {
+    Baseliner: "Humano estándar sin modificaciones genéticas heredadas.",
+    Highmate: "Xenohumano diseñado para la compañía, belleza, carisma y vínculo psíquico. Incapaz de violencia.",
+    Neanderthal: "Robusto y fuerte cuerpo a cuerpo, pero de aprendizaje lento y menos ágil mentalmente.",
+    Pigskin: "Resistente a la comida cruda y al entorno, aunque con menor precisión manual y de tiro.",
+    Waster: "Adaptado a la contaminación y toxinas; depende del consumo periódico de psychite.",
+    Yttakin: "Peludo, resistente al frío, fuerte y capaz de invocar animales con Llamada bélica."
+  },
+  xenogeneDesc: {
+    AptitudeRemarkable_Social: { desc: "Enorme talento innato para persuadir, comerciar y relacionarse.", effect: "Aptitud Social +8." },
+    AptitudeTerrible_Mining: { desc: "Muy mala predisposición para picar roca y excavar.", effect: "Aptitud Minería -8." },
+    AptitudeTerrible_Plants: { desc: "Dificultad notable para sembrar, cuidar o cosechar cultivos.", effect: "Aptitud Plantas -8." },
+    Beauty_Beautiful: { desc: "Rasgos armoniosos y extraordinariamente atractivos.", effect: "Belleza +2." },
+    Body_Standard: { desc: "Complexión física estándar.", effect: "Rasgo cosmético." },
+    Body_Thin: { desc: "Complexión física delgada.", effect: "Rasgo cosmético." },
+    Delicate: { desc: "Constitución física más frágil en combate.", effect: "Recibe más daño al ser golpeado." },
+    Hair_Grayless: { desc: "Su cabello conserva el color natural y no encanece con la edad.", effect: "Rasgo cosmético." },
+    Hair_LongOnly: { desc: "Tiende genéticamente a llevar cabello largo.", effect: "Rasgo cosmético." },
+    Hair_SnowWhite: { desc: "Pigmentación de cabello blanco nieve.", effect: "Rasgo cosmético." },
+    KindInstinct: { desc: "Predisposición genética a ser amable y evitar insultos.", effect: "Actúa como el rasgo Amable." },
+    Libido_High: { desc: "Mayor impulso romántico con su pareja.", effect: "Más probabilidad de relaciones íntimas." },
+    MaxTemp_SmallDecrease: { desc: "Soporta algo peor las temperaturas altas.", effect: "Temperatura máxima cómoda reducida." },
+    Mood_Sanguine: { desc: "Disposición genética naturalmente alegre.", effect: "Humor base elevado." },
+    PsychicAbility_Enhanced: { desc: "Mayor capacidad para interactuar con fenómenos psíquicos.", effect: "Sensibilidad psíquica mejorada." },
+    PsychicBonding: { desc: "Puede crear un fuerte vínculo psíquico con su pareja romántica.", effect: "Gran bonus de humor y conciencia cerca de su pareja; penalización si se separan." },
+    Skin_Blue: { desc: "Pigmentación de piel en tono azulado.", effect: "Rasgo cosmético." },
+    Skin_Purple: { desc: "Pigmentación de piel en tono púrpura.", effect: "Rasgo cosmético." },
+    Skin_SheerWhite: { desc: "Pigmentación de piel blanca pálida.", effect: "Rasgo cosmético." },
+    ViolenceDisabled: { desc: "Incapacitado genéticamente para atacar o ejercer violencia.", effect: "No puede usar armas ni pelear." }
+  },
   bionics: {
-    FleshWhip: { label: "Látigo de carne", kind: "flesh", note: "Mutación de carne" },
-    FleshmassLung: { label: "Pulmón de masa carnosa", kind: "flesh", note: "Mutación de carne" },
-    MechlinkImplant: { label: "Mechaenlace", kind: "bionic", note: "Mecanitor" },
-    PegLeg: { label: "Pata de palo", kind: "wood", note: "Prótesis básica" },
-    PsychicAmplifier: { label: "Psicoenlace", kind: "bionic", note: "Implante psíquico" },
-    VenomTalon: { label: "Garra venenosa", kind: "bionic", note: "Implante de combate" },
-    WoodenFoot: { label: "Pie de madera", kind: "wood", note: "Prótesis básica" }
+    FleshWhip: { label: "Látigo de carne", kind: "flesh", note: "Mutación de carne (Anomalía): reemplaza un brazo por un apéndice orgánico ofensivo de largo alcance." },
+    FleshmassLung: { label: "Pulmón de masa carnosa", kind: "flesh", note: "Mutación de carne (Anomalía): pulmón orgánico grotesco que mejora la resistencia a toxinas." },
+    MechlinkImplant: { label: "Mechaenlace", kind: "bionic", note: "Implante de Mecanitor: permite gestar y controlar mecanoides de la colonia." },
+    PegLeg: { label: "Pata de palo", kind: "wood", note: "Prótesis básica de madera: permite caminar con eficiencia reducida (60%)." },
+    PsychicAmplifier: { label: "Psicoenlace", kind: "bionic", note: "Implante psíquico: habilita el uso de psicofoco y psicompoderes (psycasts)." },
+    VenomTalon: { label: "Garra venenosa", kind: "bionic", note: "Implante de combate: garra oculta en la mano que inflige veneno cuerpo a cuerpo." },
+    WoodenFoot: { label: "Pie de madera", kind: "wood", note: "Prótesis básica de madera: reemplaza un pie perdido con movilidad limitada." }
   },
   xenotypes: {
     Baseliner: "Humano base",
@@ -1084,11 +1391,19 @@ function rawTag(def) {
   return def ? `<span class="raw-def">(${escapeHtml(def)})</span>` : "";
 }
 
+function tipAttrs(title, kind, desc, effect = "", kindTone = "") {
+  const payload = { title, kind, desc, effect, kindTone };
+  return `tabindex="0" data-tip="${escapeHtml(JSON.stringify(payload))}"`;
+}
+
 function getTraitInfo(t) {
   const key = `${t.def}:${t.degree || 0}`;
-  if (ES.traits[key]) return ES.traits[key];
-  const suffix = t.degree ? ` (${t.degree > 0 ? "+" : ""}${t.degree})` : "";
-  return { label: `${t.def}${suffix}`, tone: "neutral" };
+  const base = ES.traits[key] || {
+    label: `${t.def}${t.degree ? ` (${t.degree > 0 ? "+" : ""}${t.degree})` : ""}`,
+    tone: "neutral"
+  };
+  const extra = ES.traitDesc[key] || { desc: "Rasgo de personalidad del colono.", effect: "" };
+  return { ...base, ...extra };
 }
 
 function hasHeavyArmor(pawn) {
@@ -1183,7 +1498,9 @@ function formatRoleBadges(pawn) {
   }
   const xeno = pawn.powers?.xenotype;
   if (xeno && xeno !== "Baseliner") {
-    badges.push(`<span class="badge badge-xeno">${escapeHtml(tr(ES.xenotypes, xeno))}</span>`);
+    const xLabel = tr(ES.xenotypes, xeno);
+    const xDesc = ES.xenotypeDesc[xeno] || "Xenotipo genético del colono.";
+    badges.push(`<span class="badge badge-xeno has-tip" ${tipAttrs(xLabel, "Xenotipo", xDesc, "", "cj")}>${escapeHtml(xLabel)}</span>`);
   }
   const mapKey = getMapKey(pawn);
   if (mapKey === "map_0") badges.push(`<span class="badge badge-map0">${escapeHtml(getMapLabel(pawn))}</span>`);
@@ -1267,18 +1584,22 @@ function renderPowersTags(pawn, expandGenes = false) {
       const bio = ES.bionics[sh.def];
       const lbl = bio ? bio.label : sh.def;
       const detail = sh.detail === "Mecanitor" ? " · Mecanitor" : (sh.detail ? ` · ${sh.detail}` : "");
-      tags.push(`<span class="tag tag-power">${escapeHtml(lbl + detail)}${rawTag(sh.def)}</span>`);
+      const info = ES.powerHediffDesc[sh.def] || { desc: bio?.note || "Poder o implante especial.", effect: "" };
+      tags.push(`<span class="tag tag-power has-tip" ${tipAttrs(lbl + detail, "Poder", info.desc, info.effect, "power")}>${escapeHtml(lbl + detail)}${rawTag(sh.def)}</span>`);
     });
   }
   if (pw.abilities && pw.abilities.length) {
     pw.abilities.forEach(ab => {
-      const prefix = ab.class === "Psycast" ? "Psicompoder: " : "Habilidad: ";
-      tags.push(`<span class="tag tag-power">${escapeHtml(prefix + tr(ES.abilities, ab.def))}${rawTag(ab.def)}</span>`);
+      const isPsy = ab.class === "Psycast";
+      const prefix = isPsy ? "Psicompoder: " : "Habilidad: ";
+      const nameEs = tr(ES.abilities, ab.def);
+      const info = ES.abilityDesc[ab.def] || { desc: "Habilidad especial del colono.", effect: isPsy ? "Psicompoder" : "Habilidad activa" };
+      tags.push(`<span class="tag tag-power has-tip" ${tipAttrs(nameEs, isPsy ? "Psicompoder" : "Habilidad", info.desc, info.effect, "power")}>${escapeHtml(prefix + nameEs)}${rawTag(ab.def)}</span>`);
     });
   }
   if (pw.royalty_permits && pw.royalty_permits.length) {
     pw.royalty_permits.forEach(pm => {
-      tags.push(`<span class="tag tag-power">Permiso: ${escapeHtml(pm)}</span>`);
+      tags.push(`<span class="tag tag-power has-tip" ${tipAttrs(pm, "Permiso real", "Permiso imperial otorgado por un título de la realeza.", "", "power")}>Permiso: ${escapeHtml(pm)}</span>`);
     });
   }
   const cj = pw.creepjoiner || {};
@@ -1287,15 +1608,24 @@ function renderPowersTags(pawn, expandGenes = false) {
     if (cj.form) parts.push(`Forma: ${tr(ES.creepjoiner.form, cj.form)}`);
     if (cj.benefit) parts.push(`Ventaja: ${tr(ES.creepjoiner.benefit, cj.benefit)}`);
     if (cj.downside) parts.push(`Contra: ${tr(ES.creepjoiner.downside, cj.downside)}`);
-    tags.push(`<span class="tag tag-cj">Anomalía · ${escapeHtml(parts.join(" · "))}</span>`);
+    const cjDesc = "Extraño visitante de Anomalía unido a la colonia. Posee un trasfondo misterioso, una ventaja especial y una desventaja oculta o evidente.";
+    const cjFx = [
+      cj.rejection ? `Si lo rechazas: ${tr(ES.creepjoiner.rejection, cj.rejection)}` : "",
+      cj.aggressive ? `Reacción hostil: ${tr(ES.creepjoiner.aggressive, cj.aggressive)}` : ""
+    ].filter(Boolean).join(" · ");
+    tags.push(`<span class="tag tag-cj has-tip" ${tipAttrs("Visitante de Anomalía", "CreepJoiner", cjDesc, cjFx || parts.join(" · "), "cj")}>Anomalía · ${escapeHtml(parts.join(" · "))}</span>`);
   }
   if (pw.xenogenes && pw.xenogenes.length) {
     if (expandGenes) {
       pw.xenogenes.forEach(g => {
-        tags.push(`<span class="tag">${escapeHtml(tr(ES.xenogenes, g))}${rawTag(g)}</span>`);
+        const gName = tr(ES.xenogenes, g);
+        const gInfo = ES.xenogeneDesc[g] || { desc: "Gen instalado o heredado del xenotipo.", effect: "" };
+        tags.push(`<span class="tag has-tip" ${tipAttrs(gName, "Xenogen", gInfo.desc, gInfo.effect, "cj")}>${escapeHtml(gName)}${rawTag(g)}</span>`);
       });
     } else {
-      tags.push(`<span class="tag">${pw.xenogenes.length} xenogenes de ${escapeHtml(tr(ES.xenotypes, pw.xenotype || ""))}</span>`);
+      const xLabel = tr(ES.xenotypes, pw.xenotype || "");
+      const xDesc = ES.xenotypeDesc[pw.xenotype] || "Conjunto de genes del colono.";
+      tags.push(`<span class="tag has-tip" ${tipAttrs(`${pw.xenogenes.length} xenogenes (${xLabel})`, "Genética", xDesc, "Haz clic en «Ver ficha completa» para inspeccionar cada gen.", "cj")}>${pw.xenogenes.length} xenogenes de ${escapeHtml(xLabel)}</span>`);
     }
   }
   return tags.length ? `<div class="tag-list">${tags.join("")}</div>` : `<div class="empty-line">Sin poderes especiales</div>`;
@@ -1309,7 +1639,9 @@ function renderTraitsTags(pawn) {
       ${trList.map(t => {
         const info = getTraitInfo(t);
         const cls = info.tone === "pos" ? "tag-pos" : (info.tone === "neg" ? "tag-neg" : "");
-        return `<span class="tag ${cls}">${escapeHtml(info.label)}${rawTag(t.def)}</span>`;
+        const kindLabel = info.tone === "pos" ? "Positivo" : (info.tone === "neg" ? "Negativo" : "Neutro");
+        const kindTone = info.tone === "pos" ? "pos" : (info.tone === "neg" ? "neg" : "");
+        return `<span class="tag ${cls} has-tip" ${tipAttrs(info.label, `Rasgo · ${kindLabel}`, info.desc, info.effect, kindTone)}>${escapeHtml(info.label)}${rawTag(t.def)}</span>`;
       }).join("")}
     </div>
   `;
@@ -1321,12 +1653,14 @@ function renderBionicsTags(pawn) {
   return `
     <div class="tag-list">
       ${list.map(b => {
-        const info = ES.bionics[b.def] || { label: b.def, kind: "bionic", note: "" };
+        const info = ES.bionics[b.def] || { label: b.def, kind: "bionic", note: "Modificación corporal instalada." };
         const cls = info.kind === "flesh" ? "tag-flesh" : (info.kind === "wood" ? "tag-wood" : "tag-bionic");
         const meta = [];
         if (b.level != null) meta.push(`nv. ${b.level}`);
         if (b.part_index != null) meta.push(`parte #${b.part_index}`);
-        return `<span class="tag ${cls}" title="${escapeHtml(info.note)}">${escapeHtml(info.label)}${meta.length ? ` (${meta.join(", ")})` : ""}${rawTag(b.def)}</span>`;
+        const kLbl = info.kind === "flesh" ? "Mutación" : (info.kind === "wood" ? "Prótesis" : "Implante");
+        const kTone = info.kind === "flesh" ? "neg" : "power";
+        return `<span class="tag ${cls} has-tip" ${tipAttrs(info.label, kLbl, info.note, meta.join(" · "), kTone)}>${escapeHtml(info.label)}${meta.length ? ` (${meta.join(", ")})` : ""}${rawTag(b.def)}</span>`;
       }).join("")}
     </div>
   `;
@@ -1434,11 +1768,27 @@ function renderTable(pawns) {
               return `<div style="${heavy ? "color:var(--cyan);font-weight:600;" : ""}">${escapeHtml(tr(ES.armor, a.def) + st + q)}</div>`;
             }).join("") || `<span class="empty-line">Ninguna</span>`;
             const bHtml = (p.bionics || []).map(b => escapeHtml((ES.bionics[b.def]?.label || b.def) + (b.level != null ? ` nv.${b.level}` : ""))).join(", ") || "—";
-            const pwParts = [];
-            (p.powers?.special_hediffs || []).forEach(s => pwParts.push((ES.bionics[s.def]?.label || s.def) + (s.detail ? ` (${s.detail})` : "")));
-            (p.powers?.abilities || []).forEach(a => pwParts.push(tr(ES.abilities, a.def)));
-            if (p.powers?.creepjoiner?.benefit) pwParts.push(`Anomalía: ${tr(ES.creepjoiner.benefit, p.powers.creepjoiner.benefit)}`);
-            const trHtml = (p.traits || []).map(t => escapeHtml(getTraitInfo(t).label)).join(", ") || "—";
+            const pwSpans = [];
+            (p.powers?.special_hediffs || []).forEach(s => {
+              const lbl = (ES.bionics[s.def]?.label || s.def) + (s.detail ? ` (${s.detail})` : "");
+              const info = ES.powerHediffDesc[s.def] || { desc: ES.bionics[s.def]?.note || "", effect: "" };
+              pwSpans.push(`<span class="tbl-tip has-tip" ${tipAttrs(lbl, "Poder", info.desc, info.effect, "power")}>${escapeHtml(lbl)}</span>`);
+            });
+            (p.powers?.abilities || []).forEach(a => {
+              const lbl = tr(ES.abilities, a.def);
+              const info = ES.abilityDesc[a.def] || { desc: "Habilidad especial.", effect: "" };
+              pwSpans.push(`<span class="tbl-tip has-tip" ${tipAttrs(lbl, a.class === "Psycast" ? "Psicompoder" : "Habilidad", info.desc, info.effect, "power")}>${escapeHtml(lbl)}</span>`);
+            });
+            if (p.powers?.creepjoiner?.benefit) {
+              const lbl = `Anomalía: ${tr(ES.creepjoiner.benefit, p.powers.creepjoiner.benefit)}`;
+              pwSpans.push(`<span class="tbl-tip has-tip" ${tipAttrs("Visitante de Anomalía", "CreepJoiner", "Extraño visitante con poderes y desventajas especiales.", "", "cj")}>${escapeHtml(lbl)}</span>`);
+            }
+            const trSpans = (p.traits || []).map(t => {
+              const info = getTraitInfo(t);
+              const kindTone = info.tone === "pos" ? "pos" : (info.tone === "neg" ? "neg" : "");
+              const kindLabel = info.tone === "pos" ? "Positivo" : (info.tone === "neg" ? "Negativo" : "Neutro");
+              return `<span class="tbl-tip has-tip" ${tipAttrs(info.label, `Rasgo · ${kindLabel}`, info.desc, info.effect, kindTone)}>${escapeHtml(info.label)}</span>`;
+            }).join(" ") || "—";
             return `
               <tr style="cursor:pointer;" data-open-id="${escapeHtml(p.id)}">
                 <td>
@@ -1449,8 +1799,8 @@ function renderTable(pawns) {
                 <td><div class="tbl-list">${wHtml}</div></td>
                 <td><div class="tbl-list">${aHtml}</div></td>
                 <td>${topSkills}</td>
-                <td>${escapeHtml(pwParts.join(", ") || "—")}</td>
-                <td>${trHtml}</td>
+                <td>${pwSpans.length ? pwSpans.join(" ") : "—"}</td>
+                <td>${trSpans}</td>
                 <td>${bHtml}</td>
               </tr>
             `;
@@ -1748,6 +2098,70 @@ document.getElementById("jsonFileInput").addEventListener("change", async e => {
     alert("No se pudo cargar el archivo JSON: " + err.message);
   }
 });
+
+// Tooltip flotante instantáneo (mouse y teclado)
+const tooltipEl = document.getElementById("floatingTooltip");
+let activeTipTarget = null;
+
+function positionTooltip(target) {
+  const rect = target.getBoundingClientRect();
+  const ttRect = tooltipEl.getBoundingClientRect();
+  const pad = 10;
+  let left = rect.left + rect.width / 2 - ttRect.width / 2;
+  left = Math.max(pad, Math.min(window.innerWidth - ttRect.width - pad, left));
+  let top = rect.top - ttRect.height - 9;
+  if (top < pad) {
+    top = rect.bottom + 9;
+  }
+  tooltipEl.style.left = `${Math.round(left)}px`;
+  tooltipEl.style.top = `${Math.round(top)}px`;
+}
+
+function showTooltip(target) {
+  const raw = target.getAttribute("data-tip");
+  if (!raw) return;
+  let data;
+  try { data = JSON.parse(raw); } catch { return; }
+  const kindCls = data.kindTone ? ` ${data.kindTone}` : "";
+  tooltipEl.innerHTML = `
+    <div class="tip-head">
+      <span class="tip-title">${escapeHtml(data.title)}</span>
+      ${data.kind ? `<span class="tip-kind${kindCls}">${escapeHtml(data.kind)}</span>` : ""}
+    </div>
+    ${data.desc ? `<div class="tip-desc">${escapeHtml(data.desc)}</div>` : ""}
+    ${data.effect ? `<div class="tip-effect">${escapeHtml(data.effect)}</div>` : ""}
+  `;
+  tooltipEl.classList.add("visible");
+  tooltipEl.setAttribute("aria-hidden", "false");
+  activeTipTarget = target;
+  positionTooltip(target);
+}
+
+function hideTooltip() {
+  tooltipEl.classList.remove("visible");
+  tooltipEl.setAttribute("aria-hidden", "true");
+  activeTipTarget = null;
+}
+
+document.addEventListener("mouseover", e => {
+  const target = e.target.closest?.(".has-tip");
+  if (target) showTooltip(target);
+  else if (activeTipTarget) hideTooltip();
+});
+document.addEventListener("mouseout", e => {
+  const target = e.target.closest?.(".has-tip");
+  if (target && !target.contains(e.relatedTarget)) hideTooltip();
+});
+document.addEventListener("focusin", e => {
+  const target = e.target.closest?.(".has-tip");
+  if (target) showTooltip(target);
+});
+document.addEventListener("focusout", e => {
+  if (e.target.closest?.(".has-tip")) hideTooltip();
+});
+window.addEventListener("scroll", () => {
+  if (activeTipTarget) positionTooltip(activeTipTarget);
+}, true);
 
 renderAll();
 </script>

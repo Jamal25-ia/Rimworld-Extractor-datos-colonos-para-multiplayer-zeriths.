@@ -739,6 +739,84 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     color: var(--cyan);
     font-weight: 600;
   }
+
+  /* Interactive Hover Tooltips */
+  .has-tip {
+    cursor: help;
+    transition: filter 0.14s, transform 0.12s, border-color 0.14s;
+  }
+  .has-tip:hover, .has-tip:focus-visible {
+    filter: brightness(1.16);
+    border-color: rgba(255, 255, 255, 0.34);
+    outline: none;
+  }
+  .tbl-tip {
+    border-bottom: 1px dotted rgba(152, 169, 190, 0.55);
+    display: inline-block;
+    margin-right: 4px;
+  }
+  .floating-tooltip {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 300;
+    max-width: 310px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(14, 20, 29, 0.97);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
+    backdrop-filter: blur(8px);
+    color: var(--text);
+    font-size: 0.79rem;
+    line-height: 1.42;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+  .floating-tooltip.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .tip-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .tip-title {
+    font-weight: 750;
+    color: var(--text);
+    font-size: 0.84rem;
+  }
+  .tip-kind {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .tip-kind.pos { color: #8be6b2; border-color: rgba(88, 207, 142, 0.35); background: var(--green-soft); }
+  .tip-kind.neg { color: #f6a0a0; border-color: rgba(240, 118, 118, 0.35); background: var(--red-soft); }
+  .tip-kind.power { color: #8fdff9; border-color: rgba(89, 198, 235, 0.38); background: var(--cyan-soft); }
+  .tip-kind.cj { color: #d0c3ff; border-color: rgba(167, 146, 247, 0.38); background: var(--purple-soft); }
+  .tip-desc {
+    color: #ccd7e6;
+  }
+  .tip-effect {
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(42, 57, 77, 0.8);
+    font-size: 0.73rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
 </style>
 </head>
 <body>
@@ -807,7 +885,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   <div class="result-meta">
     <span id="resultCount"></span>
-    <span>Leyenda de pasión: 🔥 Interés · 🔥🔥 Pasión ardiente</span>
+    <span>Pasa el mouse sobre rasgos, poderes o biónicos para ver su descripción · 🔥 Interés · 🔥🔥 Pasión ardiente</span>
   </div>
 
   <main id="mainOutput"></main>
@@ -816,6 +894,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal" id="modalBody" role="dialog" aria-modal="true"></div>
 </div>
+<div class="floating-tooltip" id="floatingTooltip" role="tooltip" aria-hidden="true"></div>
 
 <script id="embeddedData" type="application/json">__EMBEDDED_JSON__</script>
 <script>
@@ -986,14 +1065,242 @@ const ES = {
     SolarPinhole: "Agujero solar",
     Stun: "Aturdir"
   },
+  traitDesc: {
+    "Abrasive:0": {
+      desc: "Suele decir exactamente lo que piensa, aunque sea ofensivo o imprudente.",
+      effect: "Insulta con más frecuencia; peores relaciones sociales."
+    },
+    "Ascetic:0": {
+      desc: "Prefiere una vida austera y se conforma con dormitorios humildes y comida simple.",
+      effect: "Mejor humor en cuartos pobres; no le molestan las comidas crudas o simples."
+    },
+    "Beauty:-2": {
+      desc: "Su apariencia genera rechazo inmediato en casi cualquier persona.",
+      effect: "Belleza -2 · Gran penalización de opinión social."
+    },
+    "Bloodlust:0": {
+      desc: "Disfruta del combate y de herir o ver morir a otros.",
+      effect: "No le afectan los cadáveres; gana humor al matar; inicia más peleas sociales."
+    },
+    "Delicate:0": {
+      desc: "Su cuerpo es frágil y soporta mal los golpes y las heridas.",
+      effect: "Recibe +15% de daño en combate."
+    },
+    "DislikesMen:0": {
+      desc: "Siente una profunda desconfianza y antipatía hacia los hombres.",
+      effect: "Opinión social -25 hacia personajes masculinos."
+    },
+    "Disturbing:0": {
+      desc: "Tiene una presencia inquietante y perturbadora que incomoda a quienes lo rodean (Anomalía).",
+      effect: "Reduce la opinión social de los demás y puede dar mal humor cercano."
+    },
+    "DrugDesire:1": {
+      desc: "Tiene un fuerte interés por las drogas recreativas y tiende a consumirlas con frecuencia.",
+      effect: "Puede iniciar atracones de drogas si no se le controla."
+    },
+    "DrugDesire:2": {
+      desc: "Vive obsesionado con las sustancias químicas y busca consumirlas constantemente.",
+      effect: "Mayor riesgo de atracones químicos y necesidad de satisfacer su deseo."
+    },
+    "FastLearner:0": {
+      desc: "Capta y domina nuevas habilidades mucho más rápido que el promedio.",
+      effect: "Velocidad global de aprendizaje +75%."
+    },
+    "Gourmand:0": {
+      desc: "Su vida gira en torno a la comida y es propenso a perder el control en la despensa.",
+      effect: "+4 en Cocina · Puede sufrir crisis de atracón de comida."
+    },
+    "GreatMemory:0": {
+      desc: "Conserva con facilidad lo aprendido incluso sin practicarlo a menudo.",
+      effect: "Pérdida de experiencia por desuso reducida a la mitad."
+    },
+    "Greedy:0": {
+      desc: "Exige un dormitorio realmente lujoso para estar satisfecho.",
+      effect: "Penalización de humor si su habitación no es impresionante."
+    },
+    "Immunity:-1": {
+      desc: "Su sistema inmunitario es débil y contrae infecciones o enfermedades con facilidad.",
+      effect: "Contrae enfermedades con mayor frecuencia."
+    },
+    "Industriousness:-2": {
+      desc: "Evita esforzarse y trabaja muy por debajo del ritmo normal.",
+      effect: "Velocidad de trabajo global -35%."
+    },
+    "Industriousness:-1": {
+      desc: "Prefiere tomarse las cosas con calma y suele rendir menos que el resto.",
+      effect: "Velocidad de trabajo global -20%."
+    },
+    "Kind:0": {
+      desc: "Es una persona bondadosa que rara vez insulta y suele animar a sus compañeros.",
+      effect: "No insulta ni juzga por apariencia; da bonificación de humor a otros."
+    },
+    "Masochist:0": {
+      desc: "Encuentra cierto placer en el dolor físico.",
+      effect: "Recibe humor positivo cuanto más dolor físico sufre."
+    },
+    "NaturalMood:-2": {
+      desc: "Ve siempre el lado negativo y su ánimo base es crónicamente bajo.",
+      effect: "Humor permanente -12."
+    },
+    "NaturalMood:2": {
+      desc: "Mantiene una actitud positiva sin importar las circunstancias.",
+      effect: "Humor permanente +12."
+    },
+    "Nerves:2": {
+      desc: "Conserva la calma incluso bajo una presión extrema.",
+      effect: "Umbral de colapso mental -18% (mucho más resistente al estrés)."
+    },
+    "NightOwl:0": {
+      desc: "Prefiere trabajar de noche y descansar durante el día.",
+      effect: "Humor positivo si está despierto entre 23:00 y 06:00; negativo de día."
+    },
+    "Nimble:0": {
+      desc: "Posee reflejos sobresalientes para el combate cuerpo a cuerpo.",
+      effect: "Probabilidad de esquivar en cuerpo a cuerpo +15; menos trampas activadas."
+    },
+    "Nudist:0": {
+      desc: "Se siente libre y feliz cuando no lleva ropa puesta.",
+      effect: "Humor positivo estando desnudo; penalización si lleva ropa en exceso."
+    },
+    "Occultist:0": {
+      desc: "Tiene facilidad innata para comprender rituales oscuros y fenómenos de Anomalía.",
+      effect: "+50% de sensibilidad y eficiencia en estudios/rituales psíquicos y ocultos."
+    },
+    "PsychicSensitivity:-1": {
+      desc: "Su mente responde menos a ondas, pulsos y poderes psíquicos.",
+      effect: "Sensibilidad psíquica -50%."
+    },
+    "PsychicSensitivity:1": {
+      desc: "Su mente es más receptiva a la energía psíquica.",
+      effect: "Sensibilidad psíquica +40% (mejor para psycasts, peor ante pulsos negativos)."
+    },
+    "PsychicSensitivity:2": {
+      desc: "Su mente vibra intensamente con cualquier fenómeno psíquico.",
+      effect: "Sensibilidad psíquica +80% (máximo potencial psíquico, muy vulnerable a drones)."
+    },
+    "Psychopath:0": {
+      desc: "Carece de empatía: no le importan el sufrimiento ajeno ni los actos crueles.",
+      effect: "Inmune a penalizaciones por desollar, ejecutar o ver morir; tampoco recibe bonus sociales."
+    },
+    "Pyromaniac:0": {
+      desc: "Le fascina el fuego y nunca lo apagará.",
+      effect: "No combate incendios · Puede sufrir crisis mentales de incendio provocado."
+    },
+    "QuickSleeper:0": {
+      desc: "Necesita mucho menos tiempo en cama para recuperarse por completo.",
+      effect: "Velocidad de descanso +50%."
+    },
+    "Recluse:0": {
+      desc: "Prefiere la soledad y rinde mejor en colonias pequeñas.",
+      effect: "Humor positivo con pocos colonos; penalización en colonias grandes."
+    },
+    "ShootingAccuracy:-1": {
+      desc: "Dispara más rápido de lo normal a costa de perder algo de puntería.",
+      effect: "Tiempo de apuntado -50% · Precisión de tiro -5."
+    },
+    "ShootingAccuracy:1": {
+      desc: "Apunta con paciencia y precisión quirúrgica antes de disparar.",
+      effect: "Tiempo de apuntado +25% · Precisión de tiro +5."
+    },
+    "SlowLearner:0": {
+      desc: "Le cuesta más tiempo asimilar nuevas tareas y conocimientos.",
+      effect: "Velocidad global de aprendizaje -75%."
+    },
+    "SpeedOffset:-1": {
+      desc: "Se desplaza algo más despacio que una persona promedio.",
+      effect: "Velocidad de movimiento -0,2 c/s."
+    },
+    "SpeedOffset:1": {
+      desc: "Camina y corre a un paso notablemente más ágil.",
+      effect: "Velocidad de movimiento +0,2 c/s."
+    },
+    "TooSmart:0": {
+      desc: "Su intelecto es extraordinario, aunque también más difícil de mantener estable.",
+      effect: "Aprendizaje global +75% · Umbral de colapso mental +12%."
+    },
+    "Tough:0": {
+      desc: "Tiene una resistencia física impresionante y aguanta muchísimo castigo.",
+      effect: "Recibe solo la mitad del daño (50%)."
+    },
+    "Undergrounder:0": {
+      desc: "Adora vivir y trabajar bajo tierra y no necesita ver el cielo.",
+      effect: "No sufre penalizaciones por encierro ni oscuridad subterránea."
+    }
+  },
+  abilityDesc: {
+    AnimalWarcall: {
+      desc: "Emite un rugido grave que altera a un animal salvaje cercano y lo vuelve cazahombres contra los enemigos.",
+      effect: "Habilidad genética de Yttakin · Útil para distraer o emboscar incursiones."
+    },
+    Chunkskip: {
+      desc: "Teletransporta hasta 5 trozos de roca cercanos hacia el punto elegido.",
+      effect: "Psicompoder (Nv. 1) · Crea cobertura improvisada en pleno combate."
+    },
+    SolarPinhole: {
+      desc: "Abre un microportal solar que emite luz brillante y calor suave en la zona durante varios días.",
+      effect: "Psicompoder (Nv. 1) · Ideal para iluminar minas o evitar el frío extremo."
+    },
+    Stun: {
+      desc: "Perturba brevemente el sistema motor del objetivo, dejándolo incapacitado para moverse o disparar.",
+      effect: "Psicompoder (Nv. 1) · Control rápido en combate."
+    }
+  },
+  powerHediffDesc: {
+    PsychicAmplifier: {
+      desc: "Implante neural que permite canalizar energía psíquica, acumular psicofoco y lanzar psicompoderes (psycasts).",
+      effect: "A mayor nivel, mayor variedad de psicompoderes y capacidad psíquica."
+    },
+    MechlinkImplant: {
+      desc: "Interfaz cerebral que vincula al colono con la red de mecanoides de la colonia (Mecanitor).",
+      effect: "Permite gestar, reparar y comandar mecanoides aliados."
+    },
+    Ghoul: {
+      desc: "Humano mutado por Anomalía en un combatiente frenético y regenerativo.",
+      effect: "Solo combate cuerpo a cuerpo y se alimenta de carne."
+    },
+    Regeneration: {
+      desc: "Acelera notablemente el cierre de heridas y la recuperación física.",
+      effect: "Regeneración continua de salud."
+    }
+  },
+  xenotypeDesc: {
+    Baseliner: "Humano estándar sin modificaciones genéticas heredadas.",
+    Highmate: "Xenohumano diseñado para la compañía, belleza, carisma y vínculo psíquico. Incapaz de violencia.",
+    Neanderthal: "Robusto y fuerte cuerpo a cuerpo, pero de aprendizaje lento y menos ágil mentalmente.",
+    Pigskin: "Resistente a la comida cruda y al entorno, aunque con menor precisión manual y de tiro.",
+    Waster: "Adaptado a la contaminación y toxinas; depende del consumo periódico de psychite.",
+    Yttakin: "Peludo, resistente al frío, fuerte y capaz de invocar animales con Llamada bélica."
+  },
+  xenogeneDesc: {
+    AptitudeRemarkable_Social: { desc: "Enorme talento innato para persuadir, comerciar y relacionarse.", effect: "Aptitud Social +8." },
+    AptitudeTerrible_Mining: { desc: "Muy mala predisposición para picar roca y excavar.", effect: "Aptitud Minería -8." },
+    AptitudeTerrible_Plants: { desc: "Dificultad notable para sembrar, cuidar o cosechar cultivos.", effect: "Aptitud Plantas -8." },
+    Beauty_Beautiful: { desc: "Rasgos armoniosos y extraordinariamente atractivos.", effect: "Belleza +2." },
+    Body_Standard: { desc: "Complexión física estándar.", effect: "Rasgo cosmético." },
+    Body_Thin: { desc: "Complexión física delgada.", effect: "Rasgo cosmético." },
+    Delicate: { desc: "Constitución física más frágil en combate.", effect: "Recibe más daño al ser golpeado." },
+    Hair_Grayless: { desc: "Su cabello conserva el color natural y no encanece con la edad.", effect: "Rasgo cosmético." },
+    Hair_LongOnly: { desc: "Tiende genéticamente a llevar cabello largo.", effect: "Rasgo cosmético." },
+    Hair_SnowWhite: { desc: "Pigmentación de cabello blanco nieve.", effect: "Rasgo cosmético." },
+    KindInstinct: { desc: "Predisposición genética a ser amable y evitar insultos.", effect: "Actúa como el rasgo Amable." },
+    Libido_High: { desc: "Mayor impulso romántico con su pareja.", effect: "Más probabilidad de relaciones íntimas." },
+    MaxTemp_SmallDecrease: { desc: "Soporta algo peor las temperaturas altas.", effect: "Temperatura máxima cómoda reducida." },
+    Mood_Sanguine: { desc: "Disposición genética naturalmente alegre.", effect: "Humor base elevado." },
+    PsychicAbility_Enhanced: { desc: "Mayor capacidad para interactuar con fenómenos psíquicos.", effect: "Sensibilidad psíquica mejorada." },
+    PsychicBonding: { desc: "Puede crear un fuerte vínculo psíquico con su pareja romántica.", effect: "Gran bonus de humor y conciencia cerca de su pareja; penalización si se separan." },
+    Skin_Blue: { desc: "Pigmentación de piel en tono azulado.", effect: "Rasgo cosmético." },
+    Skin_Purple: { desc: "Pigmentación de piel en tono púrpura.", effect: "Rasgo cosmético." },
+    Skin_SheerWhite: { desc: "Pigmentación de piel blanca pálida.", effect: "Rasgo cosmético." },
+    ViolenceDisabled: { desc: "Incapacitado genéticamente para atacar o ejercer violencia.", effect: "No puede usar armas ni pelear." }
+  },
   bionics: {
-    FleshWhip: { label: "Látigo de carne", kind: "flesh", note: "Mutación de carne" },
-    FleshmassLung: { label: "Pulmón de masa carnosa", kind: "flesh", note: "Mutación de carne" },
-    MechlinkImplant: { label: "Mechaenlace", kind: "bionic", note: "Mecanitor" },
-    PegLeg: { label: "Pata de palo", kind: "wood", note: "Prótesis básica" },
-    PsychicAmplifier: { label: "Psicoenlace", kind: "bionic", note: "Implante psíquico" },
-    VenomTalon: { label: "Garra venenosa", kind: "bionic", note: "Implante de combate" },
-    WoodenFoot: { label: "Pie de madera", kind: "wood", note: "Prótesis básica" }
+    FleshWhip: { label: "Látigo de carne", kind: "flesh", note: "Mutación de carne (Anomalía): reemplaza un brazo por un apéndice orgánico ofensivo de largo alcance." },
+    FleshmassLung: { label: "Pulmón de masa carnosa", kind: "flesh", note: "Mutación de carne (Anomalía): pulmón orgánico grotesco que mejora la resistencia a toxinas." },
+    MechlinkImplant: { label: "Mechaenlace", kind: "bionic", note: "Implante de Mecanitor: permite gestar y controlar mecanoides de la colonia." },
+    PegLeg: { label: "Pata de palo", kind: "wood", note: "Prótesis básica de madera: permite caminar con eficiencia reducida (60%)." },
+    PsychicAmplifier: { label: "Psicoenlace", kind: "bionic", note: "Implante psíquico: habilita el uso de psicofoco y psicompoderes (psycasts)." },
+    VenomTalon: { label: "Garra venenosa", kind: "bionic", note: "Implante de combate: garra oculta en la mano que inflige veneno cuerpo a cuerpo." },
+    WoodenFoot: { label: "Pie de madera", kind: "wood", note: "Prótesis básica de madera: reemplaza un pie perdido con movilidad limitada." }
   },
   xenotypes: {
     Baseliner: "Humano base",
@@ -1095,11 +1402,19 @@ function rawTag(def) {
   return def ? `<span class="raw-def">(${escapeHtml(def)})</span>` : "";
 }
 
+function tipAttrs(title, kind, desc, effect = "", kindTone = "") {
+  const payload = { title, kind, desc, effect, kindTone };
+  return `tabindex="0" data-tip="${escapeHtml(JSON.stringify(payload))}"`;
+}
+
 function getTraitInfo(t) {
   const key = `${t.def}:${t.degree || 0}`;
-  if (ES.traits[key]) return ES.traits[key];
-  const suffix = t.degree ? ` (${t.degree > 0 ? "+" : ""}${t.degree})` : "";
-  return { label: `${t.def}${suffix}`, tone: "neutral" };
+  const base = ES.traits[key] || {
+    label: `${t.def}${t.degree ? ` (${t.degree > 0 ? "+" : ""}${t.degree})` : ""}`,
+    tone: "neutral"
+  };
+  const extra = ES.traitDesc[key] || { desc: "Rasgo de personalidad del colono.", effect: "" };
+  return { ...base, ...extra };
 }
 
 function hasHeavyArmor(pawn) {
@@ -1194,7 +1509,9 @@ function formatRoleBadges(pawn) {
   }
   const xeno = pawn.powers?.xenotype;
   if (xeno && xeno !== "Baseliner") {
-    badges.push(`<span class="badge badge-xeno">${escapeHtml(tr(ES.xenotypes, xeno))}</span>`);
+    const xLabel = tr(ES.xenotypes, xeno);
+    const xDesc = ES.xenotypeDesc[xeno] || "Xenotipo genético del colono.";
+    badges.push(`<span class="badge badge-xeno has-tip" ${tipAttrs(xLabel, "Xenotipo", xDesc, "", "cj")}>${escapeHtml(xLabel)}</span>`);
   }
   const mapKey = getMapKey(pawn);
   if (mapKey === "map_0") badges.push(`<span class="badge badge-map0">${escapeHtml(getMapLabel(pawn))}</span>`);
@@ -1278,18 +1595,22 @@ function renderPowersTags(pawn, expandGenes = false) {
       const bio = ES.bionics[sh.def];
       const lbl = bio ? bio.label : sh.def;
       const detail = sh.detail === "Mecanitor" ? " · Mecanitor" : (sh.detail ? ` · ${sh.detail}` : "");
-      tags.push(`<span class="tag tag-power">${escapeHtml(lbl + detail)}${rawTag(sh.def)}</span>`);
+      const info = ES.powerHediffDesc[sh.def] || { desc: bio?.note || "Poder o implante especial.", effect: "" };
+      tags.push(`<span class="tag tag-power has-tip" ${tipAttrs(lbl + detail, "Poder", info.desc, info.effect, "power")}>${escapeHtml(lbl + detail)}${rawTag(sh.def)}</span>`);
     });
   }
   if (pw.abilities && pw.abilities.length) {
     pw.abilities.forEach(ab => {
-      const prefix = ab.class === "Psycast" ? "Psicompoder: " : "Habilidad: ";
-      tags.push(`<span class="tag tag-power">${escapeHtml(prefix + tr(ES.abilities, ab.def))}${rawTag(ab.def)}</span>`);
+      const isPsy = ab.class === "Psycast";
+      const prefix = isPsy ? "Psicompoder: " : "Habilidad: ";
+      const nameEs = tr(ES.abilities, ab.def);
+      const info = ES.abilityDesc[ab.def] || { desc: "Habilidad especial del colono.", effect: isPsy ? "Psicompoder" : "Habilidad activa" };
+      tags.push(`<span class="tag tag-power has-tip" ${tipAttrs(nameEs, isPsy ? "Psicompoder" : "Habilidad", info.desc, info.effect, "power")}>${escapeHtml(prefix + nameEs)}${rawTag(ab.def)}</span>`);
     });
   }
   if (pw.royalty_permits && pw.royalty_permits.length) {
     pw.royalty_permits.forEach(pm => {
-      tags.push(`<span class="tag tag-power">Permiso: ${escapeHtml(pm)}</span>`);
+      tags.push(`<span class="tag tag-power has-tip" ${tipAttrs(pm, "Permiso real", "Permiso imperial otorgado por un título de la realeza.", "", "power")}>Permiso: ${escapeHtml(pm)}</span>`);
     });
   }
   const cj = pw.creepjoiner || {};
@@ -1298,15 +1619,24 @@ function renderPowersTags(pawn, expandGenes = false) {
     if (cj.form) parts.push(`Forma: ${tr(ES.creepjoiner.form, cj.form)}`);
     if (cj.benefit) parts.push(`Ventaja: ${tr(ES.creepjoiner.benefit, cj.benefit)}`);
     if (cj.downside) parts.push(`Contra: ${tr(ES.creepjoiner.downside, cj.downside)}`);
-    tags.push(`<span class="tag tag-cj">Anomalía · ${escapeHtml(parts.join(" · "))}</span>`);
+    const cjDesc = "Extraño visitante de Anomalía unido a la colonia. Posee un trasfondo misterioso, una ventaja especial y una desventaja oculta o evidente.";
+    const cjFx = [
+      cj.rejection ? `Si lo rechazas: ${tr(ES.creepjoiner.rejection, cj.rejection)}` : "",
+      cj.aggressive ? `Reacción hostil: ${tr(ES.creepjoiner.aggressive, cj.aggressive)}` : ""
+    ].filter(Boolean).join(" · ");
+    tags.push(`<span class="tag tag-cj has-tip" ${tipAttrs("Visitante de Anomalía", "CreepJoiner", cjDesc, cjFx || parts.join(" · "), "cj")}>Anomalía · ${escapeHtml(parts.join(" · "))}</span>`);
   }
   if (pw.xenogenes && pw.xenogenes.length) {
     if (expandGenes) {
       pw.xenogenes.forEach(g => {
-        tags.push(`<span class="tag">${escapeHtml(tr(ES.xenogenes, g))}${rawTag(g)}</span>`);
+        const gName = tr(ES.xenogenes, g);
+        const gInfo = ES.xenogeneDesc[g] || { desc: "Gen instalado o heredado del xenotipo.", effect: "" };
+        tags.push(`<span class="tag has-tip" ${tipAttrs(gName, "Xenogen", gInfo.desc, gInfo.effect, "cj")}>${escapeHtml(gName)}${rawTag(g)}</span>`);
       });
     } else {
-      tags.push(`<span class="tag">${pw.xenogenes.length} xenogenes de ${escapeHtml(tr(ES.xenotypes, pw.xenotype || ""))}</span>`);
+      const xLabel = tr(ES.xenotypes, pw.xenotype || "");
+      const xDesc = ES.xenotypeDesc[pw.xenotype] || "Conjunto de genes del colono.";
+      tags.push(`<span class="tag has-tip" ${tipAttrs(`${pw.xenogenes.length} xenogenes (${xLabel})`, "Genética", xDesc, "Haz clic en «Ver ficha completa» para inspeccionar cada gen.", "cj")}>${pw.xenogenes.length} xenogenes de ${escapeHtml(xLabel)}</span>`);
     }
   }
   return tags.length ? `<div class="tag-list">${tags.join("")}</div>` : `<div class="empty-line">Sin poderes especiales</div>`;
@@ -1320,7 +1650,9 @@ function renderTraitsTags(pawn) {
       ${trList.map(t => {
         const info = getTraitInfo(t);
         const cls = info.tone === "pos" ? "tag-pos" : (info.tone === "neg" ? "tag-neg" : "");
-        return `<span class="tag ${cls}">${escapeHtml(info.label)}${rawTag(t.def)}</span>`;
+        const kindLabel = info.tone === "pos" ? "Positivo" : (info.tone === "neg" ? "Negativo" : "Neutro");
+        const kindTone = info.tone === "pos" ? "pos" : (info.tone === "neg" ? "neg" : "");
+        return `<span class="tag ${cls} has-tip" ${tipAttrs(info.label, `Rasgo · ${kindLabel}`, info.desc, info.effect, kindTone)}>${escapeHtml(info.label)}${rawTag(t.def)}</span>`;
       }).join("")}
     </div>
   `;
@@ -1332,12 +1664,14 @@ function renderBionicsTags(pawn) {
   return `
     <div class="tag-list">
       ${list.map(b => {
-        const info = ES.bionics[b.def] || { label: b.def, kind: "bionic", note: "" };
+        const info = ES.bionics[b.def] || { label: b.def, kind: "bionic", note: "Modificación corporal instalada." };
         const cls = info.kind === "flesh" ? "tag-flesh" : (info.kind === "wood" ? "tag-wood" : "tag-bionic");
         const meta = [];
         if (b.level != null) meta.push(`nv. ${b.level}`);
         if (b.part_index != null) meta.push(`parte #${b.part_index}`);
-        return `<span class="tag ${cls}" title="${escapeHtml(info.note)}">${escapeHtml(info.label)}${meta.length ? ` (${meta.join(", ")})` : ""}${rawTag(b.def)}</span>`;
+        const kLbl = info.kind === "flesh" ? "Mutación" : (info.kind === "wood" ? "Prótesis" : "Implante");
+        const kTone = info.kind === "flesh" ? "neg" : "power";
+        return `<span class="tag ${cls} has-tip" ${tipAttrs(info.label, kLbl, info.note, meta.join(" · "), kTone)}>${escapeHtml(info.label)}${meta.length ? ` (${meta.join(", ")})` : ""}${rawTag(b.def)}</span>`;
       }).join("")}
     </div>
   `;
@@ -1445,11 +1779,27 @@ function renderTable(pawns) {
               return `<div style="${heavy ? "color:var(--cyan);font-weight:600;" : ""}">${escapeHtml(tr(ES.armor, a.def) + st + q)}</div>`;
             }).join("") || `<span class="empty-line">Ninguna</span>`;
             const bHtml = (p.bionics || []).map(b => escapeHtml((ES.bionics[b.def]?.label || b.def) + (b.level != null ? ` nv.${b.level}` : ""))).join(", ") || "—";
-            const pwParts = [];
-            (p.powers?.special_hediffs || []).forEach(s => pwParts.push((ES.bionics[s.def]?.label || s.def) + (s.detail ? ` (${s.detail})` : "")));
-            (p.powers?.abilities || []).forEach(a => pwParts.push(tr(ES.abilities, a.def)));
-            if (p.powers?.creepjoiner?.benefit) pwParts.push(`Anomalía: ${tr(ES.creepjoiner.benefit, p.powers.creepjoiner.benefit)}`);
-            const trHtml = (p.traits || []).map(t => escapeHtml(getTraitInfo(t).label)).join(", ") || "—";
+            const pwSpans = [];
+            (p.powers?.special_hediffs || []).forEach(s => {
+              const lbl = (ES.bionics[s.def]?.label || s.def) + (s.detail ? ` (${s.detail})` : "");
+              const info = ES.powerHediffDesc[s.def] || { desc: ES.bionics[s.def]?.note || "", effect: "" };
+              pwSpans.push(`<span class="tbl-tip has-tip" ${tipAttrs(lbl, "Poder", info.desc, info.effect, "power")}>${escapeHtml(lbl)}</span>`);
+            });
+            (p.powers?.abilities || []).forEach(a => {
+              const lbl = tr(ES.abilities, a.def);
+              const info = ES.abilityDesc[a.def] || { desc: "Habilidad especial.", effect: "" };
+              pwSpans.push(`<span class="tbl-tip has-tip" ${tipAttrs(lbl, a.class === "Psycast" ? "Psicompoder" : "Habilidad", info.desc, info.effect, "power")}>${escapeHtml(lbl)}</span>`);
+            });
+            if (p.powers?.creepjoiner?.benefit) {
+              const lbl = `Anomalía: ${tr(ES.creepjoiner.benefit, p.powers.creepjoiner.benefit)}`;
+              pwSpans.push(`<span class="tbl-tip has-tip" ${tipAttrs("Visitante de Anomalía", "CreepJoiner", "Extraño visitante con poderes y desventajas especiales.", "", "cj")}>${escapeHtml(lbl)}</span>`);
+            }
+            const trSpans = (p.traits || []).map(t => {
+              const info = getTraitInfo(t);
+              const kindTone = info.tone === "pos" ? "pos" : (info.tone === "neg" ? "neg" : "");
+              const kindLabel = info.tone === "pos" ? "Positivo" : (info.tone === "neg" ? "Negativo" : "Neutro");
+              return `<span class="tbl-tip has-tip" ${tipAttrs(info.label, `Rasgo · ${kindLabel}`, info.desc, info.effect, kindTone)}>${escapeHtml(info.label)}</span>`;
+            }).join(" ") || "—";
             return `
               <tr style="cursor:pointer;" data-open-id="${escapeHtml(p.id)}">
                 <td>
@@ -1460,8 +1810,8 @@ function renderTable(pawns) {
                 <td><div class="tbl-list">${wHtml}</div></td>
                 <td><div class="tbl-list">${aHtml}</div></td>
                 <td>${topSkills}</td>
-                <td>${escapeHtml(pwParts.join(", ") || "—")}</td>
-                <td>${trHtml}</td>
+                <td>${pwSpans.length ? pwSpans.join(" ") : "—"}</td>
+                <td>${trSpans}</td>
                 <td>${bHtml}</td>
               </tr>
             `;
@@ -1759,6 +2109,70 @@ document.getElementById("jsonFileInput").addEventListener("change", async e => {
     alert("No se pudo cargar el archivo JSON: " + err.message);
   }
 });
+
+// Tooltip flotante instantáneo (mouse y teclado)
+const tooltipEl = document.getElementById("floatingTooltip");
+let activeTipTarget = null;
+
+function positionTooltip(target) {
+  const rect = target.getBoundingClientRect();
+  const ttRect = tooltipEl.getBoundingClientRect();
+  const pad = 10;
+  let left = rect.left + rect.width / 2 - ttRect.width / 2;
+  left = Math.max(pad, Math.min(window.innerWidth - ttRect.width - pad, left));
+  let top = rect.top - ttRect.height - 9;
+  if (top < pad) {
+    top = rect.bottom + 9;
+  }
+  tooltipEl.style.left = `${Math.round(left)}px`;
+  tooltipEl.style.top = `${Math.round(top)}px`;
+}
+
+function showTooltip(target) {
+  const raw = target.getAttribute("data-tip");
+  if (!raw) return;
+  let data;
+  try { data = JSON.parse(raw); } catch { return; }
+  const kindCls = data.kindTone ? ` ${data.kindTone}` : "";
+  tooltipEl.innerHTML = `
+    <div class="tip-head">
+      <span class="tip-title">${escapeHtml(data.title)}</span>
+      ${data.kind ? `<span class="tip-kind${kindCls}">${escapeHtml(data.kind)}</span>` : ""}
+    </div>
+    ${data.desc ? `<div class="tip-desc">${escapeHtml(data.desc)}</div>` : ""}
+    ${data.effect ? `<div class="tip-effect">${escapeHtml(data.effect)}</div>` : ""}
+  `;
+  tooltipEl.classList.add("visible");
+  tooltipEl.setAttribute("aria-hidden", "false");
+  activeTipTarget = target;
+  positionTooltip(target);
+}
+
+function hideTooltip() {
+  tooltipEl.classList.remove("visible");
+  tooltipEl.setAttribute("aria-hidden", "true");
+  activeTipTarget = null;
+}
+
+document.addEventListener("mouseover", e => {
+  const target = e.target.closest?.(".has-tip");
+  if (target) showTooltip(target);
+  else if (activeTipTarget) hideTooltip();
+});
+document.addEventListener("mouseout", e => {
+  const target = e.target.closest?.(".has-tip");
+  if (target && !target.contains(e.relatedTarget)) hideTooltip();
+});
+document.addEventListener("focusin", e => {
+  const target = e.target.closest?.(".has-tip");
+  if (target) showTooltip(target);
+});
+document.addEventListener("focusout", e => {
+  if (e.target.closest?.(".has-tip")) hideTooltip();
+});
+window.addEventListener("scroll", () => {
+  if (activeTipTarget) positionTooltip(activeTipTarget);
+}, true);
 
 renderAll();
 </script>
